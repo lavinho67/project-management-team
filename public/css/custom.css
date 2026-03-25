@@ -1,0 +1,528 @@
+
+:root {
+    --bg-main: #020617;
+    --bg-card: #0f172a;
+    --bg-sidebar: #111827;
+    --bg-sidebar-hover: #1f2937;
+    --accent-primary: #38bdf8; /* Sky Blue */
+    --accent-secondary: #818cf8; /* Indigo */
+    --accent-success: #4ade80; /* Green */
+    --accent-danger: #f87171; /* Red */
+    --accent-warning: #fbbf24; /* Amber */
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --border-dim: #1e293b;
+    --border-bright: #334155;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+/* Sidebar Futuristic Styling */
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    background: var(--bg-sidebar);
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1000;
+    border-right: 1px solid var(--border-dim);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-header {
+    padding: 2rem 1.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border-dim);
+}
+
+.sidebar-header h4 {
+    color: var(--accent-primary);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+.sidebar-menu {
+    padding: 1.5rem 0.75rem;
+}
+
+.sidebar-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1.25rem;
+    color: var(--text-secondary);
+    text-decoration: none !important;
+    border-radius: 0.5rem;
+    margin-bottom: 0.5rem;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.sidebar-item:hover {
+    background: var(--bg-sidebar-hover);
+    color: var(--text-primary);
+    border-color: var(--border-dim);
+}
+
+.sidebar-item.active {
+    background: rgba(56, 189, 248, 0.1);
+    color: var(--accent-primary);
+    border-color: rgba(56, 189, 248, 0.3);
+}
+
+.sidebar-item i {
+    width: 25px;
+    margin-right: 0.75rem;
+    font-size: 1.1rem;
+}
+
+/* Main Content Area */
+.main-content {
+    margin-left: 260px;
+    padding: 2rem;
+    min-height: 100vh;
+}
+
+/* Futuristic Cards */
+.card {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-dim) !important;
+    border-radius: 1rem !important;
+    overflow: hidden;
+    color: var(--text-primary) !important;
+}
+
+.card-header {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border-bottom: 1px solid var(--border-dim) !important;
+    color: var(--text-primary) !important;
+    font-weight: 700 !important;
+}
+
+.card-body {
+    padding: 1.5rem !important;
+}
+
+/* Hover effect for top-level cards (List views etc) */
+.row > [class*="col"] > .card {
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.row > [class*="col"] > .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-primary) !important;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.1) !important;
+}
+
+/* Futuristic Buttons */
+.btn {
+    border-radius: 0.5rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    transition: all 0.3s ease !important;
+}
+
+.btn-primary {
+    background: var(--accent-primary) !important;
+    border: none !important;
+    color: #000 !important;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4) !important;
+}
+
+.btn-outline-primary {
+    border: 1px solid var(--accent-primary) !important;
+    color: var(--accent-primary) !important;
+}
+
+.btn-outline-primary:hover {
+    background: var(--accent-primary) !important;
+    color: #000 !important;
+}
+
+/* Form Styling */
+.form-control, .form-select {
+    background: var(--bg-main) !important;
+    border: 1px solid var(--border-bright) !important;
+    color: var(--text-primary) !important;
+    border-radius: 0.5rem !important;
+    padding: 0.75rem 1rem !important;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--accent-primary) !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15) !important;
+}
+
+.form-label {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+}
+
+/* Badges */
+.badge {
+    padding: 0.4rem 0.75rem !important;
+    border-radius: 100px !important;
+    font-size: 0.65rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.bg-danger { border-color: var(--accent-danger) !important; color: var(--accent-danger) !important; background: transparent !important; }
+.bg-warning { border-color: var(--accent-warning) !important; color: var(--accent-warning) !important; background: transparent !important; }
+.bg-info { border-color: var(--accent-primary) !important; color: var(--accent-primary) !important; background: transparent !important; }
+.bg-success { border-color: var(--accent-success) !important; color: var(--accent-success) !important; background: transparent !important; }
+.bg-secondary { border-color: var(--text-secondary) !important; color: var(--text-secondary) !important; background: transparent !important; }
+
+/* Table Styling */
+.table {
+    color: var(--text-primary) !important;
+}
+
+.table thead th {
+    border-bottom: 1px solid var(--border-bright) !important;
+    color: var(--text-secondary) !important;
+    font-size: 0.75rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 1px !important;
+}
+
+.table td {
+    border-bottom: 1px solid var(--border-dim) !important;
+    vertical-align: middle !important;
+    background: transparent !important;
+}
+
+/* Login/Auth Specific */
+.login-card {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-dim) !important;
+    padding: 3.5rem;
+    border-radius: 1.5rem;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.btn-premium {
+    width: 100%;
+    background: var(--accent-primary) !important;
+    color: #000 !important;
+    padding: 1rem !important;
+    font-weight: 800 !important;
+    border-radius: 0.75rem !important;
+    margin-top: 1.5rem !important;
+}
+
+/* Modals */
+.modal-content {
+    background-color: var(--bg-card) !important;
+    border: 1px solid var(--border-bright) !important;
+    border-radius: 1.5rem !important;
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--border-dim) !important;
+}
+
+.modal-footer {
+    border-top: 1px solid var(--border-dim) !important;
+}
+
+/* Tabs */
+.nav-tabs {
+    border-bottom: 1px solid var(--border-dim) !important;
+}
+
+.nav-tabs .nav-link {
+    color: var(--text-secondary) !important;
+    border: none !important;
+    background: transparent !important;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    padding: 1rem 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--text-primary) !important;
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--accent-primary) !important;
+    border-bottom: 2px solid var(--accent-primary) !important;
+    background: transparent !important;
+}
+
+.progress {
+    background-color: var(--bg-main) !important;
+    height: 8px !important;
+    border-radius: 100px !important;
+    border: 1px solid var(--border-dim) !important;
+}
+
+.progress-bar {
+    background-color: var(--accent-primary) !important;
+    border-radius: 100px !important;
+}
+
+.cursor-pointer { cursor: pointer; }
+
+/* Navigation responsive */
+@media (max-width: 991px) {
+    .sidebar { left: -260px; }
+    .sidebar.show { left: 0; }
+    .main-content { margin-left: 0; }
+}
+
+/* Alerts */
+.alert {
+    border-radius: 0.75rem !important;
+    border: 1px solid transparent !important;
+}
+
+.alert-success { background: rgba(74, 222, 128, 0.1) !important; color: var(--accent-success) !important; border-color: rgba(74, 222, 128, 0.2) !important; }
+.alert-danger { background: rgba(248, 113, 113, 0.1) !important; color: var(--accent-danger) !important; border-color: rgba(248, 113, 113, 0.2) !important; }
+.alert-info { background: rgba(56, 189, 248, 0.1) !important; color: var(--accent-primary) !important; border-color: rgba(56, 189, 248, 0.2) !important; }
+
+/* Global Typography & Element Overrides for Dark Theme Contrast */
+.text-muted, .text-secondary { color: var(--text-secondary) !important; }
+.text-dark, .text-black, .text-body, .text-gray-600, .text-gray-700, .text-gray-800, .text-gray-900 { color: var(--text-primary) !important; }
+.bg-white, .bg-light, .bg-gray-100 { background-color: var(--bg-card) !important; }
+.bg-dark, .bg-gray-900 { background-color: var(--bg-sidebar) !important; }
+[class*="border-gray"] { border-color: var(--border-dim) !important; }
+
+a { color: var(--accent-primary); text-decoration: none; transition: color 0.2s ease; }
+a:hover { color: var(--accent-secondary); text-decoration: none; }
+
+::placeholder {
+    color: var(--text-secondary) !important;
+    opacity: 0.5 !important;
+}
+
+.list-group-item {
+    background-color: transparent !important;
+    border-color: var(--border-dim) !important;
+    color: var(--text-primary) !important;
+}
+
+input:focus, select:focus, textarea:focus {
+    box-shadow: 0 0 0 0.25rem rgba(56, 189, 248, 0.2) !important;
+    border-color: var(--accent-primary) !important;
+}
+
+/* Fix autofill background color */
+@keyframes onAutoFillStart { from {} to {} }
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active,
+input:-internal-autofill-selected,
+input:autofill,
+input:autofill:hover,
+input:autofill:focus,
+input:autofill:active {
+    filter: none !important;
+    background-image: none !important;
+    -webkit-box-shadow: 0 0 0 1000px var(--bg-main) inset !important;
+    -webkit-text-fill-color: var(--text-primary) !important;
+    caret-color: var(--text-primary) !important;
+    transition: background-color 5000s ease-in-out 0s !important;
+}
+
+/* Ensure that when focused, the autofill doesn't "break" */
+input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px var(--bg-main) inset, 0 0 0 2px rgba(56, 189, 248, 0.15) !important;
+    border-color: var(--accent-primary) !important;
+}
+
+/* Select2 Dark Modification */
+.select2-container--bootstrap-5 .select2-selection {
+    background-color: var(--bg-main) !important;
+    border-color: var(--border-bright) !important;
+    color: var(--text-primary) !important;
+    min-height: 48px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+.select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__rendered {
+    padding: 0 0.5rem !important;
+}
+
+.select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice {
+    background-color: var(--bg-card) !important;
+    border-color: var(--accent-primary) !important;
+    color: var(--accent-primary) !important;
+    border-radius: 4px !important;
+    padding: 2px 8px !important;
+}
+
+.select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice__remove {
+    color: var(--accent-danger) !important;
+    margin-right: 5px !important;
+}
+
+.select2-container--bootstrap-5 .select2-dropdown {
+    background-color: var(--bg-card) !important;
+    border-color: var(--border-bright) !important;
+    color: var(--text-primary) !important;
+}
+
+.select2-container--bootstrap-5 .select2-search__field {
+    background-color: var(--bg-main) !important;
+    border-color: var(--border-dim) !important;
+    color: var(--text-primary) !important;
+}
+
+.select2-container--bootstrap-5 .select2-results__option {
+    color: var(--text-secondary) !important;
+}
+
+.select2-container--bootstrap-5 .select2-results__option--highlighted {
+    background-color: var(--accent-primary) !important;
+    color: #000 !important;
+}
+
+.select2-container--bootstrap-5 .select2-results__option[aria-selected=true] {
+    background-color: rgba(56, 189, 248, 0.1) !important;
+    color: var(--accent-primary) !important;
+}
+
+/* SweetAlert2 Dark Styling */
+.swal2-popup.swal2-toast, .swal2-popup {
+    background: var(--bg-card) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-dim) !important;
+}
+
+.swal2-title, .swal2-html-container {
+    color: var(--text-primary) !important;
+}
+
+.swal2-confirm {
+    background-color: var(--accent-primary) !important;
+    color: #000 !important;
+}
+
+.swal2-cancel {
+    background-color: var(--accent-danger) !important;
+    color: #fff !important;
+}
+
+/* --- Dark Theme "Sliders" (Scrollbars and Range Inputs) --- */
+
+/* 1. Global Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-bright);
+    border-radius: 10px;
+    border: 2px solid var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-primary);
+}
+
+/* Firefox Support */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-bright) var(--bg-main);
+}
+
+/* 2. Range Input (Slider) Styling */
+input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    width: 100%;
+}
+
+input[type=range]:focus {
+    outline: none;
+}
+
+/* Track */
+input[type=range]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 8px;
+    cursor: pointer;
+    background: var(--bg-main);
+    border-radius: 10px;
+    border: 1px solid var(--border-dim);
+}
+
+input[type=range]::-moz-range-track {
+    width: 100%;
+    height: 8px;
+    cursor: pointer;
+    background: var(--bg-main);
+    border-radius: 10px;
+    border: 1px solid var(--border-dim);
+}
+
+/* Thumb (The "Slider" part) */
+input[type=range]::-webkit-slider-thumb {
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    cursor: pointer;
+    -webkit-appearance: none;
+    margin-top: -6px;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+    border: none;
+}
+
+input[type=range]::-moz-range-thumb {
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+    border: none;
+}
+
+/* 3. Dark Date Picker Icon */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: 0.6;
+    cursor: pointer;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
+/* 4. Global HR Styling */
+hr {
+    border-color: var(--border-dim) !important;
+    opacity: 1 !important;
+}
