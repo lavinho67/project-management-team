@@ -189,6 +189,15 @@ body {
 .bg-info { border-color: var(--accent-primary) !important; color: var(--accent-primary) !important; background: transparent !important; }
 .bg-success { border-color: var(--accent-success) !important; color: var(--accent-success) !important; background: transparent !important; }
 .bg-secondary { border-color: var(--text-secondary) !important; color: var(--text-secondary) !important; background: transparent !important; }
+.bg-purple { border-color: #a78bfa !important; color: #a78bfa !important; background: transparent !important; }
+
+/* Purple / Awaiting Approval utilities */
+.text-purple { color: #a78bfa !important; }
+.bg-purple-soft { background: rgba(139, 92, 246, 0.12) !important; }
+.border-purple { border-color: #a78bfa !important; }
+.shadow-purple { box-shadow: 0 4px 14px 0 rgba(139, 92, 246, 0.4); }
+.bg-purple-gradient { background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%); }
+.text-glow-danger { text-shadow: 0 0 10px rgba(244, 63, 94, 0.5); }
 
 /* Table Styling */
 .table {

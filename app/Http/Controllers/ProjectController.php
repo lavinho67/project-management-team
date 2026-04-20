@@ -60,7 +60,7 @@ class ProjectController extends Controller
     
     public function show(Project $project)
     {
-        // $this->authorize('view', $project); // Commented out just in case policy is not set up yet
+        $this->authorize('view', $project);
 
         $project->load(['tasks' => function($query){
             $query->orderBy('order_column');
@@ -69,19 +69,21 @@ class ProjectController extends Controller
         $members = User::whereNotIn('id', $project->members->pluck('id'))
             ->get();
 
-        return view('projects.show', compact('project', 'members'));
+        $isManager = $project->isManager(Auth::user());
+
+        return view('projects.show', compact('project', 'members', 'isManager'));
     }
 
     public function edit(Project $project)
     {
-        // $this->authorize('update', $project);
+        $this->authorize('update', $project);
 
         return view('projects.edit', compact('project'));
     }
 
     public function update(Request $request, Project $project)
     {
-        // $this->authorize('update', $project);
+        $this->authorize('update', $project);
 
         $request->validate([
             'nama' => 'required|string|max:255',
@@ -90,7 +92,7 @@ class ProjectController extends Controller
             'status' => 'required|in:active,completed,archived'
         ]);
 
-        $project->update($request->all());
+        $project->update($request->only(['nama', 'deskripsi', 'deadline', 'status']));
 
         return redirect()->route('projects.show', $project)
             ->with('success', 'Project berhasil diupdate!');
@@ -98,7 +100,7 @@ class ProjectController extends Controller
 
     public function destroy(Project $project)
     {
-        // $this->authorize('delete', $project);
+        $this->authorize('delete', $project);
 
         $project->delete();
 
@@ -108,7 +110,7 @@ class ProjectController extends Controller
 
     public function addMember(Request $request, Project $project)
     {
-        // $this->authorize('update', $project);
+        $this->authorize('update', $project);
 
         $request->validate([
             'user_id' => 'required|exists:users,id',
@@ -128,7 +130,7 @@ class ProjectController extends Controller
 
     public function removeMember(Project $project, User $user)
     {
-        // $this->authorize('update', $project);
+        $this->authorize('update', $project);
 
         if ($project->created_by == $user->id){
             return back()->with('error', 'Tidak bisa menghapus creator project!');

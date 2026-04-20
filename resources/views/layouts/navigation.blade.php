@@ -18,15 +18,47 @@
 
                     <x-nav-link :href="route('projects.index')" :active="request()->routeIs('projects.*')"> {{ __('Projects') }}
                     </x-nav-link>
+
+                    <x-nav-link :href="route('chart.index')" :active="request()->routeIs('chart.index')">
+                    {{ __('Analytics') }}
+                    </x-nav-link>
+
+                    <x-nav-link :href="route('calendar.index')" :active="request()->routeIs('calendar.index')">
+                    {{ __('Calendar') }}
+                    </x-nav-link>
+
+                    @if(auth()->user()->hasRole('admin') || auth()->user()->projects()->wherePivot('role', 'manager')->exists())
+                    <x-nav-link :href="route('monitoring.index')" :active="request()->routeIs('monitoring.index')">
+                        {{ __('Monitoring') }}
+                    </x-nav-link>
+                    @endif
                 </div>
             </div>
 
-            @auth
+            @auth 
                 <x-notification-bell />
             @endauth
 
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ml-6">
+                <!-- Global Search -->
+                @if(request()->routeIs('dashboard'))
+                <div class="relative mr-4">
+                    <input type="text" 
+                        id="globalSearch" 
+                        placeholder="Search tasks, projects or members..." 
+                        class="rounded-lg py-1.5 px-4 w-64 text-sm border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    
+                    <div id="searchResults" class="absolute right-0 mt-2 w-96 bg-white rounded-lg shadow-xl z-50 hidden">
+                        <div class="p-3 border-b">
+                            <h6 class="font-semibold text-gray-700">Search Results</h6>
+                        </div>
+                        <div id="searchResultsContent" class="max-h-96 overflow-y-auto">
+                            <!-- Results will appear here -->
+                        </div>
+                    </div>
+                </div>
+                @endif
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
@@ -76,6 +108,14 @@
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('projects.index')" :active="request()->routeIs('projects.*')">
+                {{ __('Projects') }}
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('chart.index')" :active="request()->routeIs('chart.index')">
+                {{ __('Analytics') }}
+            </x-responsive-nav-link>
         </div>
 
         <!-- Responsive Settings Options -->
@@ -103,3 +143,102 @@
         </div>
     </div>
 </nav>
+
+@if(request()->routeIs('dashboard'))
+@push('scripts')
+<script>
+    const searchInput = document.getElementById('globalSearch');
+    const searchResults = document.getElementById('searchResults');
+    const searchResultsContent = document.getElementById('searchResultsContent');
+    let debounceTimer;
+    
+    searchInput.addEventListener('input', function() {
+        clearTimeout(debounceTimer);
+        const query = this.value.trim();
+        
+        if (query.length < 2) {
+            searchResults.classList.add('hidden');
+            return;
+        }
+        
+        debounceTimer = setTimeout(() => {
+            fetch(`/api/search?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    renderResults(data);
+                    searchResults.classList.remove('hidden');
+                });
+        }, 300);
+    });
+    
+    function renderResults(data) {
+        let html = '';
+        
+        // Tasks section
+        if (data.tasks.length > 0) {
+            html += `<div class="p-2 bg-gray-50">
+                        <span class="text-xs font-semibold text-gray-500">TASKS (${data.tasks.length})</span>
+                    </div>`;
+            data.tasks.forEach(task => {
+                html += `
+                    <a href="/tasks/${task.id}" class="block p-3 hover:bg-gray-100 border-b">
+                        <div class="font-medium text-sm">📋 ${escapeHtml(task.judul)}</div>
+                        <div class="text-xs text-gray-500">Project: ${task.project_id}</div>
+                    </a>
+                `;
+            });
+        }
+        
+        // Projects section
+        if (data.projects.length > 0) {
+            html += `<div class="p-2 bg-gray-50">
+                        <span class="text-xs font-semibold text-gray-500">PROJECTS (${data.projects.length})</span>
+                    </div>`;
+            data.projects.forEach(project => {
+                html += `
+                    <a href="/projects/${project.id}" class="block p-3 hover:bg-gray-100 border-b">
+                        <div class="font-medium text-sm">📁 ${escapeHtml(project.nama)}</div>
+                        <div class="text-xs text-gray-500">${escapeHtml(project.deskripsi?.substring(0, 50) || 'No description')}</div>
+                    </a>
+                `;
+            });
+        }
+        
+        // Members section
+        if (data.members.length > 0) {
+            html += `<div class="p-2 bg-gray-50">
+                        <span class="text-xs font-semibold text-gray-500">MEMBERS (${data.members.length})</span>
+                    </div>`;
+            data.members.forEach(member => {
+                html += `
+                    <a href="/profile/${member.id}" class="block p-3 hover:bg-gray-100 border-b">
+                        <div class="font-medium text-sm">👤 ${escapeHtml(member.name)}</div>
+                        <div class="text-xs text-gray-500">${escapeHtml(member.email)}</div>
+                    </a>
+                `;
+            });
+        }
+        
+        if (data.tasks.length === 0 && data.projects.length === 0 && data.members.length === 0) {
+            html = `<div class="p-4 text-center text-gray-500">No results found for "${escapeHtml(data.query)}"</div>`;
+        }
+        
+        searchResultsContent.innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+            searchResults.classList.add('hidden');
+        }
+    });
+</script>
+@endpush
+@endif

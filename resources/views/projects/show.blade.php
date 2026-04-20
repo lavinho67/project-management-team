@@ -57,7 +57,7 @@
 
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5 class="fw-bold mb-0">Project Board</h5>
-                        @if ($project->members()->where('user_id', Auth::id())->first()?->pivot->role == 'manager')
+                        @if ($isManager)
                             <a href="{{ route('tasks.create', ['project_id' => $project->id]) }}" class="btn btn-sm btn-primary">+ Add Task</a>
                         @endif
                     </div>
@@ -93,7 +93,14 @@
                                                             Priority:
                                                             <span class="badge bg-{{ $task->priority == 'high' ? 'danger' : ($task->priority == 'medium' ? 'warning' : 'info') }}">{{ strtoupper($task->priority) }}</span>
                                                             Status:
-                                                            <span class="badge bg-{{ $task->status == 'completed' ? 'success' : ($task->status == 'progress' ? 'info' : ($task->status == 'review' ? 'warning' : 'secondary')) }}">{{ strtoupper($task->status) }}</span>
+                                                            @php
+                                                                $statusBadge = \App\Models\Task::getStatusBadge($task->status);
+                                                                $statusLabel = \App\Models\Task::getStatusLabel($task->status);
+                                                            @endphp
+                                                            <span class="badge bg-{{ $statusBadge }}">{{ strtoupper($statusLabel) }}</span>
+                                                            @if($task->isOverdue())
+                                                                <span class="badge bg-danger text-glow-danger ms-1">🚨 OVERDUE</span>
+                                                            @endif
                                                         </small>
                                                     </div>
                                                 </div>
@@ -117,7 +124,7 @@
                                     $statuses = [
                                         'pending' => ['label' => 'Pending', 'color' => 'secondary', 'hex' => '#6c757d'],
                                         'progress' => ['label' => 'In Progress', 'color' => 'info', 'hex' => '#0dcaf0'],
-                                        'review' => ['label' => 'Review', 'color' => 'warning', 'hex' => '#ffc107'],
+                                        'review' => ['label' => ' In Review', 'color' => 'purple', 'hex' => '#8b5cf6'],
                                         'completed' => ['label' => 'Completed', 'color' => 'success', 'hex' => '#198754'],
                                     ];
                                 @endphp
@@ -129,22 +136,27 @@
                                             <span class="badge bg-{{ $meta['color'] }}">{{ $project->tasks->where('status', $status)->count() }}</span>
                                         </div>
                                         <div class="card-body p-2 kanban-column rounded-bottom" data-status="{{ $status }}" style="background-color: rgba(255, 255, 255, 0.02); min-height: 150px; border: 1px dashed var(--border-dim);">
-                                            @php
-                                                $isManager = $project->created_by == Auth::id() || ($project->members()->where('user_id', Auth::id())->first()?->pivot->role == 'manager');
-                                            @endphp
                                             @foreach($project->tasks->where('status', $status)->sortBy('order_column') as $task)
                                             @php
                                                 $canDrag = $isManager || $task->isAssignedTo(Auth::user());
+                                                $isTaskOverdue = $task->isOverdue();
                                             @endphp
-                                            <div class="card mb-3 shadow-sm kanban-item {{ $canDrag ? 'draggable' : 'not-draggable' }}" data-id="{{ $task->id }}" style="background-color: var(--bg-card); border: 1px solid var(--border-dim); cursor: {{ $canDrag ? 'grab' : 'not-allowed' }}; opacity: {{ $canDrag ? '1' : '0.6' }};">
+                                            <div class="card mb-3 shadow-sm kanban-item {{ $canDrag ? 'draggable' : 'not-draggable' }}" data-id="{{ $task->id }}" style="background-color: var(--bg-card); border: 2px solid {{ $isTaskOverdue ? 'var(--accent-danger)' : 'var(--border-dim)' }}; cursor: {{ $canDrag ? 'grab' : 'not-allowed' }}; opacity: {{ $canDrag ? '1' : '0.6' }};">
                                                 <div class="card-body p-3">
                                                     <div class="d-flex justify-content-between align-items-start mb-2">
                                                         <h6 class="mb-0 fw-bold fs-6"><a href="{{ route('tasks.show', $task) }}" class="text-decoration-none" style="color: var(--accent-primary);">{{ Str::limit($task->judul, 25) }}</a></h6>
-                                                        <span class="badge bg-{{ $task->priority == 'high' ? 'danger' : ($task->priority == 'medium' ? 'warning' : 'info') }}" style="font-size: 0.6rem;">{{ strtoupper($task->priority) }}</span>
+                                                        <div>
+                                                            <span class="badge bg-{{ $task->priority == 'high' ? 'danger' : ($task->priority == 'medium' ? 'warning' : 'info') }}" style="font-size: 0.6rem;">{{ strtoupper($task->priority) }}</span>
+                                                        </div>
                                                     </div>
                                                     <small class="text-secondary d-block mb-3" style="font-size: 0.75rem;">{{ Str::limit($task->deskripsi, 60, '...') }}</small>
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <small class="text-secondary" style="font-size: 0.7rem;"><i class="far fa-calendar-alt"></i> {{ $task->deadline ? $task->deadline->format('d/m') : '-' }}</small>
+                                                        <small class="{{ $isTaskOverdue ? 'text-danger fw-bold text-glow-danger' : 'text-secondary' }}" style="font-size: 0.7rem;">
+                                                            <i class="far fa-calendar-alt"></i> {{ $task->deadline ? $task->deadline->format('d/m') : '-' }}
+                                                            @if($isTaskOverdue)
+                                                                <span class="ms-1 px-1 rounded bg-danger text-white border border-danger">LATE</span>
+                                                            @endif
+                                                        </small>
                                                         <div class="d-flex align-items-center" style="margin-left: -5px;">
                                                             @if($task->assignees->count() > 0)
                                                                 @foreach($task->assignees->take(3) as $assignee)
@@ -198,8 +210,13 @@
                                                 </div>
                                                 <div class="analytics-task-list" id="analytics-list-{{ $status }}" style="max-height: 180px; overflow-y: auto;">
                                                     @foreach($project->tasks->where('status', $status) as $task)
-                                                        <div class="small mb-2 py-2 px-3 rounded d-flex justify-content-between align-items-center analytics-task-item" data-id="{{ $task->id }}" style="background-color: var(--bg-card); border: 1px solid var(--border-dim);">
-                                                            <span class="text-truncate me-2">{{ $task->judul }}</span>
+                                                        <div class="small mb-2 py-2 px-3 rounded d-flex justify-content-between align-items-center analytics-task-item" data-id="{{ $task->id }}" style="background-color: var(--bg-card); border: 1px solid {{ $task->isOverdue() ? 'var(--accent-danger)' : 'var(--border-dim)' }};">
+                                                            <div class="text-truncate me-2">
+                                                                {{ $task->judul }} 
+                                                                @if($task->isOverdue())
+                                                                    <i class="fas fa-exclamation-circle text-danger ms-1" style="font-size: 0.75rem;" title="Overdue"></i>
+                                                                @endif
+                                                            </div>
                                                             <a href="{{ route('tasks.show', $task) }}" class="text-secondary"><i class="fas fa-external-link-alt" style="font-size: 0.7rem;"></i></a>
                                                         </div>
                                                     @endforeach
@@ -224,7 +241,7 @@
             <div class="card mb-4 shadow-sm">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h6 class="mb-0 fw-bold">Team Roster</h6>
-                    @if($project->members()->where('user_id', Auth::id())->first()?->pivot->role == 'manager')
+                    @if($isManager)
                         <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#inviteModal">
                             <i class="fas fa-user-plus me-1"></i> Invite
                         </button>
@@ -247,7 +264,7 @@
                                     @endif
                                 </div>
                             </div>
-                            @if($project->members()->where('user_id', Auth::id())->first()?->pivot->role == 'manager' && $project->created_by != $member->id)
+                            @if($isManager && $project->created_by != $member->id)
                                 <form action="{{ route('projects.remove-member', [$project, $member]) }}" method="POST">
                                     @csrf
                                     @method('DELETE')
@@ -297,7 +314,7 @@
 </div>
 
 {{-- Modal Invite --}}
-@if($project->members()->where('user_id', Auth::id())->first()?->pivot->role == 'manager')
+@if($isManager)
 <div class="modal fade" id="inviteModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -383,7 +400,7 @@
                     const statusColors = {
                         'completed': 'bg-success',
                         'progress': 'bg-info',
-                        'review': 'bg-warning',
+                        'review': 'bg-purple',
                         'pending': 'bg-secondary'
                     };
                     statusBadge.className = 'badge ' + (statusColors[e.task.status] || 'bg-secondary');
@@ -514,21 +531,37 @@
                             'X-Requested-With': 'XMLHttpRequest'
                         }
                     })
-                    .then(response => response.json())
+                    .then(response => {
+                        if (!response.ok) {
+                            // Rollback: move card back to original column
+                            evt.from.insertBefore(itemEl, evt.from.children[evt.oldIndex] || null);
+                            updateKanbanBadgeCounts();
+                            return response.json().then(data => {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Status Ditolak',
+                                    text: data.message || 'Gagal mengubah status task.',
+                                    toast: true,
+                                    position: 'top-end',
+                                    showConfirmButton: false,
+                                    timer: 4000
+                                });
+                            });
+                        }
+                        return response.json();
+                    })
                     .then(data => {
-                        if (data.success) {
+                        if (data && data.success) {
                             reorderTasks(evt.to, '.kanban-item');
                             updateKanbanBadgeCounts();
                             updateAnalyticsChart();
                             
-                            // Update analytics lists for current user
                             updateAnalyticsLists({
                                 id: taskId,
                                 judul: itemEl.querySelector('h6 a').textContent,
                                 status: newStatus
                             });
 
-                            // Update progress for current user
                             if (data.project_progress !== undefined) {
                                 updateProjectProgress(data.project_progress);
                             }
@@ -580,7 +613,7 @@
             window.taskChart = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
-                    labels: ['Pending', 'In Progress', 'Review', 'Completed'],
+                    labels: ['Pending', 'In Progress', 'In Review', 'Completed'],
                     datasets: [{
                         data: [
                             {{ collect($project->tasks)->where('status', 'pending')->count() }},
@@ -591,7 +624,7 @@
                         backgroundColor: [
                             '#6c757d', // secondary
                             '#0dcaf0', // info
-                            '#ffc107', // warning
+                            '#8b5cf6', // purple
                             '#198754'  // success
                         ],
                         borderColor: '#1a1d24',

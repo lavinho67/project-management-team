@@ -1,6 +1,6 @@
 <div class="dropdown d-inline-block">
     <button class="btn btn-link nav-link position-relative border-0 shadow-none text-secondary" id="notificationDropdown" data-bs-toggle="dropdown" style="background: transparent;">
-        <i class="fas fa-satellite-dish fs-5" style="color: var(--text-primary);"></i>
+        <i class="fas fa-bell fs-5" style="color: var(--text-primary);"></i>
         <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationCount" style="display: none; font-size: 0.65rem;">
             0
         </span>

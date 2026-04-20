@@ -18,7 +18,7 @@
                 </div>
             @endif
 
-            <ul class="nav nav-tabs mb-4 px-2" id="projectTabs">
+            <ul class="nav nav-tabs mb-4 px-2 flex-nowrap overflow-x-auto overflow-y-hidden" id="projectTabs" style="white-space: nowrap;">
                 <li class="nav-item">
                     <a class="nav-link active" data-bs-toggle="tab" href="#active-tab">Active Projects</a>
                 </li>

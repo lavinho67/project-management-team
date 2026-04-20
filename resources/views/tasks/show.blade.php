@@ -8,7 +8,7 @@
                 <div class="card-header py-3 d-flex justify-content-between align-items-center" style="border-bottom: 1px solid var(--border-dim) !important;">
                     <h5 class="mb-0 fw-bold">{{ $task->judul }}</h5>
                     <div>
-                        @if ($task->project->members()->where('user_id', Auth::id())->first()?->pivot->role == 'manager' || $task->isAssignedTo(Auth::user()))
+                        @if ($canEdit)
                             <a href="{{ route('tasks.edit', $task) }}" class="btn btn-sm btn-outline-primary px-3 me-2">Edit</a>
                         @endif
                         <a href="{{ route('projects.show', $task->project) }}" class="btn btn-sm btn-outline-secondary px-3">Back to project</a>
@@ -45,15 +45,43 @@
                             
                             <h6 class="text-secondary small text-uppercase fw-bold mb-2">Current Status</h6>
                             <p class="mb-3">
-                                <span class="badge bg-{{ $task->status == 'completed' ? 'success' : ($task->status == 'progress' ? 'info' : ($task->status == 'review' ? 'warning' : 'secondary')) }}">
-                                    {{ strtoupper($task->status) }}
+                                @php
+                                    $dispStat = $task->display_status;
+                                    $badge = \App\Models\Task::getStatusBadge($dispStat);
+                                    $label = strtoupper(\App\Models\Task::getStatusLabel($dispStat, $isManager));
+                                @endphp
+                                <span class="badge bg-{{ $badge }}">
+                                    {{ $label }}
                                 </span>
                             </p>
 
                             <h6 class="text-secondary small text-uppercase fw-bold mb-2">Deadline Date</h6>
-                            <p class="mb-0"><i class="far fa-calendar-alt me-1 text-secondary"></i> {{ $task->deadline ? $task->deadline->format('d M Y') : '-' }}</p>
+                            @php
+                                $deadlineColor = 'text-secondary';
+                                if ($task->isOverdue() || $task->isDeadlineToday()) $deadlineColor = 'text-danger fw-bold';
+                                elseif ($task->isDeadlineTomorrow()) $deadlineColor = 'text-warning fw-bold';
+                            @endphp
+                            <p class="mb-0 {{ $deadlineColor }}">
+                                <i class="far fa-calendar-alt me-1"></i> {{ $task->deadline ? $task->deadline->format('d M Y') : '-' }}
+                                @if($task->isCompletedLate())
+                                    <span class="badge bg-dark-soft text-light border ms-1" title="Late details"><i class="fas fa-clock text-danger me-1"></i>Late {{ $task->late_days }}d</span>
+                                @elseif($task->isOverdue())
+                                    <span class="badge bg-danger ms-1 text-glow-danger"><i class="fas fa-exclamation-circle"></i></span>
+                                @endif
+                            </p>
                         </div>
                     </div>
+
+                    @if($task->completed_at)
+                    <div class="row mb-4 pt-3 border-top" style="border-color: var(--border-dim) !important;">
+                        <div class="col-12">
+                            <h6 class="text-secondary small text-uppercase fw-bold mb-2">Completion Timestamp</h6>
+                            <p class="mb-0 text-success fw-bold">
+                                <i class="fas fa-check-double me-1"></i> {{ $task->completed_at->format('d M Y, H:i') }}
+                            </p>
+                        </div>
+                    </div>
+                    @endif
 
                     <div class="mb-4 pt-3 border-top" style="border-color: var(--border-dim) !important;">
                         <h6 class="text-secondary small text-uppercase fw-bold mb-2">Specifications</h6>
@@ -66,7 +94,7 @@
                     <div class="mb-4 pt-3 border-top" style="border-color: var(--border-dim) !important;">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h6 class="text-secondary small text-uppercase fw-bold mb-0">Checklist / Subtasks</h6>
-                            @if ($task->project->members()->where('user_id', Auth::id())->first()?->pivot->role == 'manager' || $task->isAssignedTo(Auth::user()))
+                            @if ($canEdit)
                             <span class="badge bg-secondary" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#addSubtaskForm">
                                 <i class="fas fa-plus"></i> Add Item
                             </span>
@@ -103,12 +131,12 @@
                                 <div class="list-group-item d-flex justify-content-between align-items-center p-2 rounded mb-2 shadow-sm subtask-item" style="background-color: var(--bg-card); border: 1px solid var(--border-dim);" data-id="{{ $sub->id }}">
                                     <div class="form-check mb-0 d-flex align-items-center">
                                         <input class="form-check-input subtask-checkbox me-2" type="checkbox" style="background-color: var(--bg-main); border-color: var(--border-dim);" {{ $sub->is_completed ? 'checked' : '' }} 
-                                            @if (!($task->project->members()->where('user_id', Auth::id())->first()?->pivot->role == 'manager' || $task->isAssignedTo(Auth::user()))) disabled @endif>
+                                            @if (!$canEdit) disabled @endif>
                                         <label class="form-check-label {{ $sub->is_completed ? 'text-decoration-line-through text-secondary' : 'fw-semibold' }}" style="color: var(--text-primary); cursor: pointer; transition: 0.3s;">
                                             {{ $sub->title }}
                                         </label>
                                     </div>
-                                    @if ($task->project->members()->where('user_id', Auth::id())->first()?->pivot->role == 'manager' || $task->isAssignedTo(Auth::user()))
+                                    @if ($canEdit)
                                         <button class="btn btn-sm btn-link text-danger p-0 subtask-delete-btn"><i class="fas fa-times"></i></button>
                                     @endif
                                 </div>
@@ -118,7 +146,56 @@
                         </div>
                     </div>
 
-                    @if ($task->project->members()->where('user_id', Auth::id())->first()?->pivot->role == 'manager' || $task->isAssignedTo(Auth::user()))
+                    {{-- Awaiting Approval Banner --}}
+                    @if ($task->status === 'review')
+                    <div class="card mb-4 shadow-sm" style="border: 1px solid rgba(139, 92, 246, 0.4) !important;">
+                        <div class="card-body p-4">
+                            @if ($isManager)
+                                {{-- Manager: Approve / Send Back --}}
+                                <div class="text-center">
+                                    <div class="mb-3">
+                                        <span class="badge bg-purple px-3 py-2" style="font-size: 0.8rem;">
+                                            <i class="fas fa-clipboard-check me-1"></i> AWAITING YOUR APPROVAL
+                                        </span>
+                                    </div>
+                                    <p class="text-secondary small mb-3">Review pekerjaan dan tentukan apakah task ini siap diselesaikan.</p>
+                                    <div class="d-flex justify-content-center gap-3">
+                                        <form action="{{ route('tasks.update-status', $task) }}" method="POST" class="d-inline">
+                                            @csrf @method('PATCH')
+                                            <input type="hidden" name="status" value="completed">
+                                            <input type="hidden" name="keterangan" value="Approved by manager">
+                                            <button type="submit" class="btn btn-success px-4">
+                                                <i class="fas fa-check-double me-2"></i>Approve & Complete
+                                            </button>
+                                        </form>
+                                        <form action="{{ route('tasks.update-status', $task) }}" method="POST" class="d-inline">
+                                            @csrf @method('PATCH')
+                                            <input type="hidden" name="status" value="progress">
+                                            <input type="hidden" name="keterangan" value="Sent back for revision by manager">
+                                            <button type="submit" class="btn btn-outline-warning px-4">
+                                                <i class="fas fa-undo me-2"></i>Send Back to Progress
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            @else
+                                {{-- Member: Info banner --}}
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3">
+                                        <span class="badge bg-purple-soft text-purple p-2" style="font-size: 1.2rem;"><i class="fas fa-hourglass-half"></i></span>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold text-purple mb-1">Awaiting Approval</h6>
+                                        <p class="text-secondary small mb-0">Task ini sedang menunggu review dan approval dari manager.</p>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                    @endif
+
+                    {{-- Status Update Form --}}
+                    @if ($canEdit && $task->status !== 'completed')
                     <div class="card mb-4 shadow-sm border-info" style="border: 1px solid rgba(56, 189, 248, 0.3) !important;">
                         <div class="card-header py-3" style="background-color: rgba(56, 189, 248, 0.05); border-bottom: 1px solid rgba(56, 189, 248, 0.2);">
                             <h6 class="mb-0 fw-bold text-info">Update Protocol Status</h6>
@@ -130,10 +207,21 @@
                                 <div class="row align-items-center">
                                     <div class="col-md-4 mb-3 mb-md-0">
                                         <select name="status" class="form-select form-control-premium">
-                                            <option value="pending" {{ $task->status == 'pending' ? 'selected' : '' }}>Pending</option>
-                                            <option value="progress" {{ $task->status == 'progress' ? 'selected' : '' }}>In Progress</option>
-                                            <option value="review" {{ $task->status == 'review' ? 'selected' : '' }}>Review</option>
-                                            <option value="completed" {{ $task->status == 'completed' ? 'selected' : '' }}>Completed</option>
+                                            <option value="{{ $task->status }}" selected>{{ \App\Models\Task::getStatusLabel($task->status, false) }} (current)</option>
+                                            @php
+                                                $nextStatus = \App\Models\Task::getNextStatus($task->status);
+                                            @endphp
+                                            @if ($nextStatus && ($nextStatus !== 'completed' || $isManager))
+                                                <option value="{{ $nextStatus }}">→ {{ \App\Models\Task::getStatusLabel($nextStatus, false) }}</option>
+                                            @endif
+                                            @if ($isManager)
+                                                {{-- Manager can also send back to any previous status --}}
+                                                @foreach (\App\Models\Task::STATUS_FLOW as $s)
+                                                    @if (\App\Models\Task::getStatusIndex($s) < \App\Models\Task::getStatusIndex($task->status))
+                                                        <option value="{{ $s }}">← {{ \App\Models\Task::getStatusLabel($s, false) }}</option>
+                                                    @endif
+                                                @endforeach
+                                            @endif
                                         </select>
                                     </div>
                                     <div class="col-md-6 mb-3 mb-md-0">
@@ -183,7 +271,7 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <h6 class="mb-0">Attachments</h6>
-                            @if ($task->project->members()->where('user_id', Auth::id())->first()?->pivot->role == 'manager' || $task->isAssignedTo(Auth::user()))
+                            @if ($canEdit)
                                 <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">+ Upload</button>       
                             @endif
                         </div>
@@ -237,9 +325,9 @@
                         <div class="mb-3 p-3 border-bottom" style="border-color: var(--border-dim) !important;">
                             <small class="text-secondary d-block mb-2">{{ $update->created_at->format('d/m/Y H:i') }}</small>
                             <div class="mb-2">
-                                <span class="badge">{{ $update->dari_status }}</span>
+                                <span class="badge bg-{{ \App\Models\Task::getStatusBadge($update->dari_status) }}">{{ \App\Models\Task::getStatusLabel($update->dari_status, $isManager) }}</span>
                                 <i class="fas fa-chevron-right text-secondary mx-2 small"></i>
-                                <span class="badge bg-{{ $update->ke_status == 'completed' ? 'success' : 'info' }}">{{ $update->ke_status }}</span>
+                                <span class="badge bg-{{ \App\Models\Task::getStatusBadge($update->ke_status) }}">{{ \App\Models\Task::getStatusLabel($update->ke_status, $isManager) }}</span>
                             </div>
                             @if ($update->keterangan)
                                 <p class="small text-primary mb-1">{{ $update->keterangan }}</p>

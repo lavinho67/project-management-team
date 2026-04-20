@@ -73,10 +73,20 @@
                             <div class="col-md-6 mb-4">
                                 <label class="form-label font-semibold">Status</label>
                                 <select name="status" class="form-select form-control-premium" required>
-                                    <option value="pending" {{ old('status', $task->status) == 'pending' ? 'selected' : '' }}>Pending</option>
-                                    <option value="progress" {{ old('status', $task->status) == 'progress' ? 'selected' : '' }}>In Progress</option>
-                                    <option value="review" {{ old('status', $task->status) == 'review' ? 'selected' : '' }}>Review</option>
-                                    <option value="completed" {{ old('status', $task->status) == 'completed' ? 'selected' : '' }}>Completed</option>
+                                    <option value="{{ $task->status }}" selected>{{ \App\Models\Task::getStatusLabel($task->status, false) }} (current)</option>
+                                    @php
+                                        $nextStatus = \App\Models\Task::getNextStatus($task->status);
+                                    @endphp
+                                    @if ($nextStatus && ($nextStatus !== 'completed' || $isManager))
+                                        <option value="{{ $nextStatus }}">→ {{ \App\Models\Task::getStatusLabel($nextStatus, false) }}</option>
+                                    @endif
+                                    @if ($isManager)
+                                        @foreach (\App\Models\Task::STATUS_FLOW as $s)
+                                            @if (\App\Models\Task::getStatusIndex($s) < \App\Models\Task::getStatusIndex($task->status))
+                                                <option value="{{ $s }}">← {{ \App\Models\Task::getStatusLabel($s, false) }}</option>
+                                            @endif
+                                        @endforeach
+                                    @endif
                                 </select>
                             </div>
                         </div>

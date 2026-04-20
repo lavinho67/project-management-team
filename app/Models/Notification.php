@@ -10,7 +10,7 @@ class Notification extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'form_user_id', 'project_id', 'type', 'title', 'message', 'action_url', 'is_read', 'data'
+        'user_id', 'from_user_id', 'project_id', 'type', 'title', 'message', 'action_url', 'is_read', 'data'
     ];
 
     protected $casts = [
@@ -25,7 +25,7 @@ class Notification extends Model
 
     public function fromUser()
     {
-        return $this->belongsTo(User::class, 'form_user_id');
+        return $this->belongsTo(User::class, 'from_user_id');
     }
 
     public function project()

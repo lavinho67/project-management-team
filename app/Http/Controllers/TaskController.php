@@ -8,6 +8,7 @@ use App\Models\Project;
 use App\Models\TaskComment;
 use App\Models\TaskAttachment;
 use App\Models\Subtask;
+use App\Events\TaskUpdated;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
@@ -16,7 +17,7 @@ class TaskController extends Controller
     public function create(Request $request)
     {
         $project = Project::findOrFail($request->project_id);
-        // $this->authorize('update', $project);
+        $this->authorize('update', $project);
 
         $members = $project->members;
 
@@ -36,7 +37,7 @@ class TaskController extends Controller
         ]);
 
         $project = Project::findOrFail($request->project_id);
-        // $this->authorize('update', $project);
+        $this->authorize('update', $project);
 
         $lastOrder = Task::where('project_id', $request->project_id)
             ->max('order_column') ?? 0;
@@ -62,35 +63,40 @@ class TaskController extends Controller
 
     public function show(Task $task)
     {
-        // $this->authorize('view', $task);
+        $this->authorize('view', $task);
 
         $task->load([
-            'project', 
+            'project.members',
             'assignees', 
             'creator', 
             'comments.user', 
             'attachments',
+            'subtasks',
             'statusUpdates' => function($query) {
                 $query->latest()->with('user');
             }
         ]);
 
-        return view('tasks.show', compact('task'));
+        $isManager = $task->project->isManager(Auth::user());
+        $canEdit = $isManager || $task->isAssignedTo(Auth::user());
+
+        return view('tasks.show', compact('task', 'isManager', 'canEdit'));
     }
 
     public function edit(Task $task)
     {
-        // $this->authorize('update', $task);
+        $this->authorize('update', $task);
 
         $project = $task->project;
         $members = $project->members;
+        $isManager = $project->isManager(Auth::user());
 
-        return view('tasks.edit', compact('task', 'project', 'members'));
+        return view('tasks.edit', compact('task', 'project', 'members', 'isManager'));
     }
 
     public function update(Request $request, Task $task)
     {
-        // $this->authorize('update', $task);
+        $this->authorize('update', $task);
 
         $request->validate([
             'judul' => 'required|string|max:255',
@@ -102,15 +108,34 @@ class TaskController extends Controller
             'status' => 'required|in:pending,progress,review,completed'
         ]);
 
+        // Validate status transition if status is changing
         $oldStatus = $task->status;
+        if ($oldStatus !== $request->status) {
+            $statusError = $this->validateStatusTransition($request, $task, $request->status);
+            if ($statusError) return $statusError;
+        }
 
-        $task->update([
+        $oldDeadline = $task->deadline ? $task->deadline->format('Y-m-d') : null;
+        $newDeadline = $request->deadline;
+
+        app(\App\Services\TaskDeadlineService::class)->handleTaskStatusUpdate($task, $request->status);
+
+        $updateData = [
             'judul' => $request->judul,
             'deskripsi' => $request->deskripsi,
             'deadline' => $request->deadline,
             'priority' => $request->priority,
-            'status' => $request->status
-        ]);
+            'status' => $request->status,
+            'completed_at' => $task->completed_at
+        ];
+
+        if ($oldDeadline !== $newDeadline) {
+            $updateData['notified_h0'] = false;
+            $updateData['notified_h1'] = false;
+            $updateData['notified_overdue'] = false;
+        }
+
+        $task->update($updateData);
 
         if ($request->has('assignee_ids')) {
             $task->assignees()->sync($request->assignee_ids);
@@ -126,15 +151,19 @@ class TaskController extends Controller
             ]);
         }
         
+        $this->clearMonitoringCache($task);
+
         return redirect()->route('tasks.show', $task)
             ->with('success', 'Task berhasil di update!');
     }
 
     public function destroy(Task $task)
     {
-        // $this->authorize('delete', $task);
+        $this->authorize('delete', $task);
 
         $projectId = $task->project_id;
+
+        // Attachment files are cleaned up by Task model's deleting event
         $task->delete();
 
         return redirect()->route('projects.show', $projectId)
@@ -143,24 +172,30 @@ class TaskController extends Controller
 
     public function updateStatus(Request $request, Task $task)
     {
-        $project = $task->project;
-        $isManager = $project->created_by == Auth::id() || 
-                    ($project->members()->where('user_id', Auth::id())->first()?->pivot->role == 'manager');
-        
-        if (!$isManager && !$task->isAssignedTo(Auth::user())) {
-            if ($request->ajax()) {
-                return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
-            }
-            return back()->with('error', 'Anda tidak memiliki akses untuk mengubah status task ini.');
-        }
-
         $request->validate([
             'status' => 'required|in:pending,progress,review,completed'
         ]);
 
+        // Validate status transition via Policy
+        $statusError = $this->validateStatusTransition($request, $task, $request->status);
+        if ($statusError) return $statusError;
+
         $oldStatus = $task->status;
 
-        $task->update(['status' => $request->status]);
+        // Skip if status is the same
+        if ($oldStatus === $request->status) {
+            if ($request->ajax()) {
+                return response()->json(['success' => true, 'project_progress' => $task->project->progress]);
+            }
+            return back();
+        }
+
+        app(\App\Services\TaskDeadlineService::class)->handleTaskStatusUpdate($task, $request->status);
+
+        $task->update([
+            'status' => $request->status,
+            'completed_at' => $task->completed_at
+        ]);
 
         $task->statusUpdates()->create([
             'user_id' => Auth::id(),
@@ -169,6 +204,11 @@ class TaskController extends Controller
             'keterangan' => $request->keterangan
         ]);
 
+        $this->clearMonitoringCache($task);
+
+        foreach ($task->assignees as $assignee) {
+            event(new TaskUpdated($assignee->id, 'Task status updated'));
+        }
         broadcast(new \App\Events\TaskStatusUpdated($task))->toOthers();
 
         if ($request->ajax()) {
@@ -183,7 +223,7 @@ class TaskController extends Controller
 
     public function addComment(Request $request, Task $task)
     {
-        // $this->authorize('view', $task);
+        $this->authorize('view', $task);
 
         $request->validate([
             'komentar' => 'required|string'
@@ -206,10 +246,10 @@ class TaskController extends Controller
 
     public function addAttachment(Request $request, Task $task)
     {
-        // $this->authorize('update', $task);
+        $this->authorize('update', $task);
 
         $request->validate([
-            'file' => 'required|file|max:10240'
+            'file' => 'required|file|max:10240|mimes:jpg,jpeg,png,gif,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip,rar'
         ]);
 
         $file = $request->file('file');
@@ -289,5 +329,36 @@ class TaskController extends Controller
         }
 
         return back()->with('success', 'Subtask dihapus!');
+    }
+
+    /**
+     * Validate status transition using Policy. Returns error response or null if allowed.
+     */
+    private function validateStatusTransition(Request $request, Task $task, string $newStatus)
+    {
+        $response = app(\App\Policies\TaskPolicy::class)->changeStatus(Auth::user(), $task, $newStatus);
+
+        if ($response->denied()) {
+            $message = $response->message() ?: 'Perubahan status tidak diizinkan.';
+            if ($request->ajax()) {
+                return response()->json(['success' => false, 'message' => $message], 403);
+            }
+            return back()->with('error', $message);
+        }
+
+        return null; // Allowed
+    }
+
+    private function clearMonitoringCache(Task $task)
+    {
+        $project = $task->project;
+        $managers = $project->members()->wherePivot('role', 'manager')->get();
+        $admins = \App\Models\User::where('role', 'admin')->get();
+
+        $usersToClear = $managers->merge($admins);
+        foreach ($usersToClear as $user) {
+            \Illuminate\Support\Facades\Cache::forget("monitoring_data_user_{$user->id}_project_{$project->id}");
+            \Illuminate\Support\Facades\Cache::forget("monitoring_data_user_{$user->id}_project_all");
+        }
     }
 }

@@ -155,4 +155,73 @@ class NotificationController extends Controller
         return redirect()->route('notifications.index')
             ->with('success', 'Semua notifikasi yang sudah dibaca telah dihapus.');
     }
+
+    /**
+     * Get deadline notifications untuk notification page
+     * Prioritaskan: H-0 (unread) > H-1 (unread) > H-0 (read) > H-1 (read)
+     */
+    public function getDeadlineNotifications()
+    {
+        $unreadCount = Notification::where('user_id', Auth::id())
+            ->whereIn('type', ['task_deadline_h0', 'task_deadline_h1'])
+            ->where('is_read', false)
+            ->count();
+
+        $notifications = Notification::where('user_id', Auth::id())
+            ->whereIn('type', ['task_deadline_h0', 'task_deadline_h1'])
+            ->orderByRaw("CASE 
+                WHEN type = 'task_deadline_h0' AND is_read = 0 THEN 0
+                WHEN type = 'task_deadline_h1' AND is_read = 0 THEN 1
+                WHEN type = 'task_deadline_h0' AND is_read = 1 THEN 2
+                WHEN type = 'task_deadline_h1' AND is_read = 1 THEN 3
+                END")
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
+
+        return view('notifications.deadline', compact('notifications', 'unreadCount'));
+    }
+
+    /**
+     * Get count unread deadline notifications (untuk badge)
+     */
+    public function getUnreadDeadlineCount()
+    {
+        $count = Notification::where('user_id', Auth::id())
+            ->whereIn('type', ['task_deadline_h0', 'task_deadline_h1'])
+            ->where('is_read', false)
+            ->count();
+
+        return response()->json(['unread_count' => $count]);
+    }
+
+    /**
+     * Mark all deadline notifications as read
+     */
+    public function markAllDeadlineAsRead()
+    {
+        Notification::where('user_id', Auth::id())
+            ->whereIn('type', ['task_deadline_h0', 'task_deadline_h1'])
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        return redirect()->route('notifications.deadline')
+            ->with('success', 'Semua notifikasi deadline sudah ditandai dibaca.');
+    }
+
+    /**
+     * Toggle read/unread status for a specific notification
+     */
+    public function toggleRead($id)
+    {
+        $notification = Notification::where('user_id', Auth::id())
+            ->findOrFail($id);
+
+        $notification->update(['is_read' => !$notification->is_read]);
+
+        if (request()->expectsJson()) {
+            return response()->json(['success' => true, 'is_read' => $notification->is_read]);
+        }
+
+        return redirect()->back()->with('success', 'Notifikasi status diperbarui.');
+    }
 }

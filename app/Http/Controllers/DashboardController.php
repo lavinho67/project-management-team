@@ -22,25 +22,42 @@ class DashboardController extends Controller
             ->orderBy('deadline')
             ->get();
 
-        $createdTasks = Task::with(['project', 'assignees'])
-            ->where('created_by', $user->id)
-            ->orderBy('created_at', 'desc')
-            ->take(5)
-            ->get();
-
         $totalProjects = $myProjects->count();
         $pendingTasks = $myTasks->where('status', 'pending')->count();
         $progressTasks = $myTasks->where('status', 'progress')->count();
         $completedTasks = $myTasks->where('status', 'completed')->count();
+        $overdueTasks = $myTasks->filter(function($task) { return $task->isOverdue(); })->count();
+
+        // Filter only active tasks for the display list
+        $activeTasks = $myTasks->where('status', '!=', 'completed');
+
+        // Tasks Awaiting Approval — for managers only
+        $isManager = $user->isManagerOfAnyProject();
+        $awaitingApprovalTasks = collect();
+
+        if ($isManager) {
+            $managedProjectIds = $user->projects()
+                ->wherePivot('role', 'manager')
+                ->pluck('projects.id');
+
+            $awaitingApprovalTasks = Task::with(['project', 'assignees'])
+                ->whereIn('project_id', $managedProjectIds)
+                ->where('status', 'review')
+                ->orderBy('deadline')
+                ->get();
+        }
 
         return view('dashboard', compact(
             'myProjects',
+            'activeTasks',
             'myTasks',
-            'createdTasks',
             'totalProjects',
             'pendingTasks',
             'progressTasks',
-            'completedTasks'
+            'completedTasks',
+            'overdueTasks',
+            'isManager',
+            'awaitingApprovalTasks'
         ));
     }
 }

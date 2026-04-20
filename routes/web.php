@@ -4,6 +4,11 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ChartController;
+use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\MonitoringController;
+use App\Http\Controllers\SearchController;
+use Illuminate\Contracts\Queue\Monitor;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -54,10 +59,40 @@ Route::middleware('auth')->group(function () {
     Route::delete('/notifications/{id}', [App\Http\Controllers\NotificationController::class, 'destroy'])->name('notifications.destroy');
     Route::get('/notifications/unread', [App\Http\Controllers\NotificationController::class, 'getUnreadCount']);
     Route::get('/notifications/recent', [App\Http\Controllers\NotificationController::class, 'getRecent']);
+    
+    // Deadline Notifications (NEW)
+    Route::get('/notifications/deadline/index', [App\Http\Controllers\NotificationController::class, 'getDeadlineNotifications'])->name('notifications.deadline');
+    Route::get('/notifications/deadline/unread-count', [App\Http\Controllers\NotificationController::class, 'getUnreadDeadlineCount'])->name('notifications.deadline.unread-count');
+    Route::post('/notifications/deadline/mark-all-read', [App\Http\Controllers\NotificationController::class, 'markAllDeadlineAsRead'])->name('notifications.mark-all-deadline-read');
+    Route::post('/notifications/{id}/toggle-read', [App\Http\Controllers\NotificationController::class, 'toggleRead'])->name('notifications.toggle-read');
 
     // Terima / Tolak Undangan via Notifikasi
     Route::get('/notifications/{notification}/accept', [App\Http\Controllers\NotificationController::class, 'acceptInvitation'])->name('notifications.accept');
     Route::get('/notifications/{notification}/decline', [App\Http\Controllers\NotificationController::class, 'declineInvitation'])->name('notifications.decline');
+
+    //chart 
+    Route::get('/chart/task-status', [ChartController::class, 'taskStatus'])->name('chart.task-status');
+    Route::get('/chart/completion-trend', [ChartController::class, 'completionTrend'])->name('chart.completion-trend');
+    Route::get('/chart/task-priority', [ChartController::class, 'taskPriority'])->name('chart.task-priority');
+    Route::get('/chart/projects', [ChartController::class, 'getUserProjects'])->name('chart.projects');
+
+    Route::get('/analytics', [App\Http\Controllers\ChartController::class, 'index'])->name('chart.index')->middleware('auth');
+
+    //calendar
+    Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
+    Route::get('/calendar/events', [CalendarController::class, 'getEvents'])->name('calendar.events');
+
+    // Search API
+    Route::get('/api/search', [SearchController::class, 'search'])->name('api.search');
+    
+    // Deadline Reminders API
+    Route::get('/api/deadline-reminders', [\App\Http\Controllers\ReminderController::class, 'getDeadlineReminders'])->name('api.deadline.reminders');
+    Route::post('/api/deadline-reminders/mark-notified', [\App\Http\Controllers\ReminderController::class, 'markNotified'])->name('api.deadline.reminders.notified');
+
+    //monitoring
+    Route::get('/monitoring', [MonitoringController::class, 'index'])
+        ->name('monitoring.index')
+        ->middleware('auth');
 });
 
 require __DIR__.'/auth.php';

@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->ondDelete('cascade');
-            $table->foreignId('form_user_id')->nullable()->constrained('users');
+            $table->foreignId('from_user_id')->nullable()->constrained('users');
             $table->foreignId('project_id')->nullable()->constrained();
             $table->string('type');
             $table->string('title');

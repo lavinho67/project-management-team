@@ -15,7 +15,17 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Send deadline reminder notifications every day at 00:00
+        $schedule->command('send:deadline-reminders')
+            ->dailyAt('00:00')
+            ->name('send_deadline_reminders')
+            ->withoutOverlapping()
+            ->onSuccess(function () {
+                \Log::info('✅ Deadline reminders sent successfully at ' . now());
+            })
+            ->onFailure(function () {
+                \Log::error('❌ Deadline reminders failed at ' . now());
+            });
     }
 
     /**
