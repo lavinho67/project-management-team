@@ -20,8 +20,6 @@ class Task extends Model
         'progress'       => 'In Progress',
         'review'         => 'Awaiting Approval',
         'completed'      => 'Completed',
-        'overdue'        => 'Overdue',
-        'completed_late' => 'Completed (Late)',
     ];
 
     const STATUS_BADGES = [
@@ -29,8 +27,6 @@ class Task extends Model
         'progress'       => 'info',
         'review'         => 'purple',
         'completed'      => 'success',
-        'overdue'        => 'danger text-glow-danger',
-        'completed_late' => 'dark border border-secondary',
     ];
 
     // ==================== STATUS FLOW HELPERS ====================
@@ -309,14 +305,6 @@ class Task extends Model
      */
     public function getDisplayStatusAttribute()
     {
-        if ($this->isCompletedLate()) {
-            return 'completed_late';
-        }
-
-        if ($this->isOverdue()) {
-            return 'overdue';
-        }
-
         return $this->status;
     }
 }

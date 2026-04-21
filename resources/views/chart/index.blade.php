@@ -10,7 +10,7 @@
         
         <div class="flex flex-wrap items-center gap-3">
             <span id="activeTasksBadge" class="hidden items-center bg-[#FAFAF8] border border-[#c8c4b8] text-[#1a1a18] text-[9px] font-bold uppercase tracking-widest px-3 py-2 rounded-sm shadow-sm">
-                <i class="fas fa-filter mr-2 text-[#9a957e]"></i> Active Tasks Filter
+                <i class="fas fa-filter mr-2 text-[#9a957e]"></i> Active Tasks Only
             </span>
 
             <div class="relative">
@@ -25,7 +25,7 @@
                 <label class="absolute -top-4 left-0 text-[9px] font-bold uppercase tracking-widest text-[#9a957e]">Metric</label>
                 <select id="chartType" class="appearance-none bg-white border border-[#E8E4DC] text-sm text-[#1a1a18] pl-4 pr-10 py-2 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] cursor-pointer shadow-sm">
                     <option value="status">Task Status</option>
-                    <option value="priority">Task Priority Map</option>
+                    <option value="priority">Task Priority</option>
                     <option value="trend">Completion Velocity</option>
                 </select>
                 <i class="fas fa-chevron-down absolute right-3 top-3 text-[10px] text-[#9a957e] pointer-events-none"></i>
@@ -47,6 +47,11 @@
         <div id="chartLoading" class="hidden absolute inset-0 z-10 flex-col items-center justify-center bg-white/90 backdrop-blur-sm rounded-sm">
             <i class="fas fa-circle-notch fa-spin text-[#1a1a18] text-2xl mb-3"></i>
             <span class="text-[#6b6860] uppercase tracking-widest font-bold text-[10px]">Processing Telemetry...</span>
+        </div>
+        <div id="emptyChartMessage" class="hidden absolute inset-0 z-[5] flex-col items-center justify-center bg-[#FAFAF8] border border-dashed border-[#E8E4DC] rounded-sm m-6">
+            <i class="fas fa-chart-area text-3xl text-[#E8E4DC] mb-3"></i>
+            <p class="text-[#6b6860] text-sm font-medium">No active task</p>
+            <p class="text-[#9a957e] text-[10px] uppercase tracking-widest mt-1">Analytics data is unavailable for the current selection.</p>
         </div>
         <canvas id="dashboardChart"></canvas>
     </div>
@@ -202,8 +207,35 @@
                     groupContainer.style.display = 'none';
                 }
 
+                // Check for empty data
+                let isEmpty = false;
+                if (chartType === 'status' || chartType === 'trend') {
+                    const dataArr = data.data || [];
+                    isEmpty = dataArr.length === 0 || dataArr.reduce((a,b) => a + Number(b), 0) === 0;
+                } else {
+                    const h = data.high || [];
+                    const m = data.medium || [];
+                    const l = data.low || [];
+                    const sum = [...h, ...m, ...l].reduce((a,b) => a + Number(b), 0);
+                    isEmpty = sum === 0;
+                }
+
+                const emptyMsgEl = document.getElementById('emptyChartMessage');
+                const canvasEl = document.getElementById('dashboardChart');
+
+                if (isEmpty) {
+                    canvasEl.style.display = 'none';
+                    emptyMsgEl.classList.remove('hidden');
+                    emptyMsgEl.classList.add('flex');
+                    return; // Skip rendering empty chart
+                } else {
+                    canvasEl.style.display = 'block';
+                    emptyMsgEl.classList.add('hidden');
+                    emptyMsgEl.classList.remove('flex');
+                }
+
                 Chart.defaults.font.family = "'Inter', sans-serif";
-                const ctx = document.getElementById('dashboardChart').getContext('2d');
+                const ctx = canvasEl.getContext('2d');
 
                 function tooltipLabel(context) {
                     const idx = context.dataIndex;

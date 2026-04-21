@@ -64,7 +64,7 @@
                     <i class="fas fa-exclamation-triangle text-xs"></i>
                 </div>
             </div>
-            <div class="text-4xl font-sans font-light text-[#1a1a18]">{{ $overdueTasks }}</div>
+            <div class="text-4xl font-sans font-light {{ $overdueTasks > 0 ? 'text-red-600' : 'text-[#1a1a18]' }}">{{ $overdueTasks }}</div>
         </div>
     </div>
 
@@ -163,18 +163,35 @@
                             </td>
                             <td class="py-4 px-6 text-sm">
                                 @php
-                                    $dispStat = $task->display_status;
-                                    $label = strtoupper(\App\Models\Task::getStatusLabel($dispStat));
-                                    // Custom colors for tags based on system
+                                    $status = $task->status;
+                                    $isOverdue = $task->isOverdue();
+                                    $isLate = $task->isCompletedLate();
+                                    
+                                    $label = strtoupper(\App\Models\Task::getStatusLabel($status));
+                                    
                                     $tagClass = 'bg-[#FAFAF8] text-[#6b6860] border-[#E8E4DC]'; 
-                                    if ($dispStat === 'pending') $tagClass = 'bg-yellow-50 text-yellow-700 border-yellow-200';
-                                    if ($dispStat === 'progress') $tagClass = 'bg-blue-50 text-blue-700 border-blue-200';
-                                    if ($dispStat === 'review') $tagClass = 'bg-purple-50 text-purple-700 border-purple-200';
-                                    if ($dispStat === 'completed') $tagClass = 'bg-green-50 text-green-700 border-green-200';
+                                    if ($status === 'pending') $tagClass = 'bg-yellow-50 text-yellow-700 border-yellow-200';
+                                    if ($status === 'progress') $tagClass = 'bg-blue-50 text-blue-700 border-blue-200';
+                                    if ($status === 'review') $tagClass = 'bg-purple-50 text-purple-700 border-purple-200';
+                                    if ($status === 'completed') $tagClass = 'bg-green-50 text-green-700 border-green-200';
                                 @endphp
-                                <span class="border px-2 py-1 flex-inline items-center rounded-sm text-[10px] tracking-widest uppercase {{ $tagClass }}">
-                                    {{ $label }}
-                                </span>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="border px-2 py-1 rounded-sm text-[10px] tracking-widest uppercase {{ $tagClass }}">
+                                        {{ $label }}
+                                    </span>
+                                    
+                                    @if($isOverdue)
+                                        <span class="bg-red-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-sm tracking-tighter animate-pulse">
+                                            OVERDUE
+                                        </span>
+                                    @endif
+
+                                    @if($isLate)
+                                        <span class="border border-red-200 bg-red-50 text-red-600 text-[9px] font-bold px-2 py-0.5 rounded-sm tracking-tighter">
+                                            LATE
+                                        </span>
+                                    @endif
+                                </div>
                             </td>
                             <td class="py-4 px-6 text-sm text-[#6b6860]">{{ $task->deadline ? $task->deadline->format('M d, Y') : '-' }}</td>
                             <td class="py-4 px-6 text-right">

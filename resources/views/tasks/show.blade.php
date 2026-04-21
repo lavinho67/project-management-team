@@ -27,17 +27,27 @@
                     <div>
                         <span class="block text-[10px] text-[#9a957e] uppercase tracking-widest mb-1 font-bold">Status</span>
                         @php
-                            $dispStat = $task->display_status;
+                            $status = $task->status;
                             $statusColors = [
                                 'pending' => 'border-yellow-200 text-yellow-700 bg-yellow-50',
                                 'progress' => 'border-blue-200 text-blue-700 bg-blue-50',
                                 'review' => 'border-purple-200 text-purple-700 bg-purple-50',
                                 'completed' => 'border-green-200 text-green-700 bg-green-50'
                             ];
-                            $statusClass = $statusColors[$dispStat] ?? 'border-[#E8E4DC] text-[#6b6860]';
-                            $label = strtoupper(\App\Models\Task::getStatusLabel($dispStat, $isManager));
+                            $statusClass = $statusColors[$status] ?? 'border-[#E8E4DC] text-[#6b6860]';
+                            $label = strtoupper(\App\Models\Task::getStatusLabel($status, $isManager));
                         @endphp
-                        <span class="border px-2 py-0.5 rounded-sm text-[10px] font-bold tracking-widest {{ $statusClass }} inline-block">{{ $label }}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="border px-2 py-0.5 rounded-sm text-[10px] font-bold tracking-widest {{ $statusClass }} inline-block">{{ $label }}</span>
+                            
+                            @if($task->isOverdue())
+                                <span class="bg-red-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-sm tracking-tighter animate-pulse">OVERDUE</span>
+                            @endif
+
+                            @if($task->isCompletedLate())
+                                <span class="border border-red-200 bg-red-50 text-red-600 text-[9px] font-bold px-2 py-0.5 rounded-sm tracking-tighter">LATE</span>
+                            @endif
+                        </div>
                     </div>
 
                     <div>

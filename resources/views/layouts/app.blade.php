@@ -156,7 +156,7 @@
                 </div>
                 @endif
                 
-                <i class="fas fa-question-circle text-[#6b6860] hover:text-[#1a1a18] cursor-pointer"></i>
+                <!-- <i class="fas fa-question-circle text-[#6b6860] hover:text-[#1a1a18] cursor-pointer"></i> -->
 
                 <div class="flex items-center gap-3 border-l border-[#E8E4DC] pl-6">
                     <span class="hidden md:block text-sm font-medium text-[#1a1a18]">{{ Auth::user()->name }}</span>

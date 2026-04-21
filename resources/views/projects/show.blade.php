@@ -155,36 +155,46 @@
             <!-- Tab: Analytics -->
             <div x-show="activeTab === 'analytics-view'" x-transition.opacity x-cloak>
                 <div class="bg-white border border-[#E8E4DC] p-6 rounded-sm">
-                    <div class="flex flex-col md:flex-row gap-8">
-                        <div class="w-full md:w-5/12 flex items-center justify-center">
-                            <div class="w-full max-w-[300px] h-[300px]">
-                                <canvas id="taskAnalyticsChart"></canvas>
-                            </div>
-                        </div>
-                        <div class="w-full md:w-7/12">
-                            <h6 class="text-[10px] uppercase tracking-widest text-[#9a957e] mb-4">Task Breakdown List</h6>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                @foreach($statuses as $status => $meta)
-                                <div class="border border-[#E8E4DC] rounded-sm bg-[#FAFAF8] p-3 flex flex-col h-48">
-                                    <div class="flex justify-between items-center mb-3">
-                                        <span class="text-[10px] uppercase tracking-widest text-[#1a1a18] font-bold">{{ $meta['label'] }}</span>
-                                        <span class="badge border border-[#c8c4b8] px-2 py-0.5 rounded-sm text-[10px]" id="analytics-count-{{ $status }}">{{ $project->tasks->where('status', $status)->count() }}</span>
-                                    </div>
-                                    <div class="flex-1 overflow-y-auto pr-1" id="analytics-list-{{ $status }}">
-                                        @forelse($project->tasks->where('status', $status) as $task)
-                                            <div class="analytics-task-item bg-white border border-[#E8E4DC] p-2 mb-2 rounded-sm flex justify-between items-center group" data-id="{{ $task->id }}">
-                                                <span class="text-xs text-[#1a1a18] truncate pr-2 {{ $task->isOverdue() ? 'text-red-600' : '' }}">{{ $task->judul }}</span>
-                                                <a href="{{ route('tasks.show', $task) }}" class="text-[#E8E4DC] group-hover:text-[#1a1a18] transition"><i class="fas fa-chevron-right text-[10px]"></i></a>
-                                            </div>
-                                        @empty
-                                            <div class="text-[#9a957e] text-xs py-2 no-tasks-msg">No tasks</div>
-                                        @endforelse
-                                    </div>
+                    @if ($project->tasks->count() > 0)
+                        <div class="flex flex-col md:flex-row gap-8">
+                            <div class="w-full md:w-5/12 flex items-center justify-center">
+                                <div class="w-full max-w-[300px] h-[300px]">
+                                    <canvas id="taskAnalyticsChart"></canvas>
                                 </div>
-                                @endforeach
+                            </div>
+                            <div class="w-full md:w-7/12">
+                                <h6 class="text-[10px] uppercase tracking-widest text-[#9a957e] mb-4">Task Breakdown List</h6>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    @foreach($statuses as $status => $meta)
+                                    <div class="border border-[#E8E4DC] rounded-sm bg-[#FAFAF8] p-3 flex flex-col h-48">
+                                        <div class="flex justify-between items-center mb-3">
+                                            <span class="text-[10px] uppercase tracking-widest text-[#1a1a18] font-bold">{{ $meta['label'] }}</span>
+                                            <span class="badge border border-[#c8c4b8] px-2 py-0.5 rounded-sm text-[10px]" id="analytics-count-{{ $status }}">{{ $project->tasks->where('status', $status)->count() }}</span>
+                                        </div>
+                                        <div class="flex-1 overflow-y-auto pr-1" id="analytics-list-{{ $status }}">
+                                            @forelse($project->tasks->where('status', $status) as $task)
+                                                <div class="analytics-task-item bg-white border border-[#E8E4DC] p-2 mb-2 rounded-sm flex justify-between items-center group" data-id="{{ $task->id }}">
+                                                    <span class="text-xs text-[#1a1a18] truncate pr-2 {{ $task->isOverdue() ? 'text-red-600' : '' }}">{{ $task->judul }}</span>
+                                                    <a href="{{ route('tasks.show', $task) }}" class="text-[#E8E4DC] group-hover:text-[#1a1a18] transition"><i class="fas fa-chevron-right text-[10px]"></i></a>
+                                                </div>
+                                            @empty
+                                                <div class="text-[#9a957e] text-xs py-2 no-tasks-msg">No tasks</div>
+                                            @endforelse
+                                        </div>
+                                    </div>
+                                    @endforeach
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    @else
+                        <div class="flex items-center justify-center py-20 bg-[#FAFAF8] border border-dashed border-[#E8E4DC] rounded-sm">
+                            <div class="text-center">
+                                <i class="fas fa-chart-pie text-3xl text-[#E8E4DC] mb-3"></i>
+                                <p class="text-[#6b6860] text-sm font-medium">No active tasks detected for analytics.</p>
+                                <p class="text-[#9a957e] text-[10px] uppercase tracking-widest mt-1">Data will populate once tasks are established.</p>
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
