@@ -1,56 +1,38 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid px-4 py-3 fade-in">
-    <div class="row">
-        <div class="col-12">
-            <div class="card border-0 shadow-lg overflow-visible bg-transparent">
-                <div class="card-header border-0 bg-transparent p-0 mb-4">
-                    <div class="row g-3 align-items-center">
-                        <div class="col-12 col-xl-6">
-                            <div class="d-flex align-items-center">
-                                <div class="icon-box-primary me-3">
-                                    <i class="fas fa-calendar-alt fa-lg" style="color: var(--accent-primary);"></i>
-                                </div>
-                                <div class="overflow-hidden">
-                                    <h4 class="mb-0 fw-bold text-truncate">Penjadwalan Tugas</h4>
-                                    <p class="text-secondary small mb-0 text-truncate">Kelola dan pantau tenggat waktu tugas Anda secara visual</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-xl-6">
-                            <div class="d-flex flex-column flex-md-row gap-3 justify-content-xl-end align-items-md-center">
-                                <!-- Legend -->
-                                <div class="priority-legend d-flex align-items-center gap-3 px-3 py-2 rounded-3">
-                                    <span class="legend-item">
-                                        <i class="fas fa-circle legend-dot" style="color: #ef4444;"></i> Tinggi
-                                    </span>
-                                    <span class="legend-item">
-                                        <i class="fas fa-circle legend-dot" style="color: #f59e0b;"></i> Sedang
-                                    </span>
-                                    <span class="legend-item">
-                                        <i class="fas fa-circle legend-dot" style="color: #10b981;"></i> Rendah
-                                    </span>
-                                </div>
-                                <!-- Filter -->
-                                <div class="flex-grow-1 flex-md-grow-0" style="min-width: 200px;">
-                                    <select id="projectFilter" class="form-select border-0 shadow-sm" style="background-color: var(--bg-card) !important; color: var(--text-primary);">
-                                        <option value="all">Semua Proyek</option>
-                                        @foreach($projects as $project)
-                                            <option value="{{ $project->id }}">{{ $project->nama }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+<div class="max-w-7xl mx-auto mb-10">
+    <div class="bg-white border border-[#E8E4DC] rounded-sm p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E8E4DC] pb-6 mb-6">
+            <div class="flex items-center">
+                <div class="w-12 h-12 bg-[#FAFAF8] border border-[#E8E4DC] rounded-sm flex items-center justify-center mr-4">
+                    <i class="fas fa-calendar-alt text-[#1a1a18] text-xl"></i>
                 </div>
-                <div class="card-body p-0">
-                    <div id="calendar-container" class="rounded-4 overflow-hidden shadow-sm">
-                        <div id="calendar"></div>
-                    </div>
+                <div>
+                    <h4 class="text-xl font-serif font-bold text-[#1a1a18] mb-1">Penjadwalan Tugas</h4>
+                    <p class="text-[#6b6860] text-sm">Kelola dan pantau tenggat waktu tugas secara visual</p>
                 </div>
             </div>
+            
+            <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+                <!-- Legend -->
+                <!-- <div class="flex items-center gap-4 bg-[#FAFAF8] border border-[#E8E4DC] px-4 py-2 rounded-sm text-xs font-semibold text-[#6b6860]">
+                    <span class="flex items-center gap-2"><i class="fas fa-circle text-[#ef4444] text-[8px]"></i> Tinggi</span>
+                    <span class="flex items-center gap-2"><i class="fas fa-circle text-[#f59e0b] text-[8px]"></i> Sedang</span>
+                    <span class="flex items-center gap-2"><i class="fas fa-circle text-[#10b981] text-[8px]"></i> Rendah</span>
+                </div> -->
+                <!-- Filter -->
+                <select id="projectFilter" class="bg-white border border-[#E8E4DC] text-[#1a1a18] text-sm rounded-sm px-4 py-2 focus:ring-0 focus:border-[#1a1a18] transition min-w-[200px]">
+                    <option value="all">Semua Proyek</option>
+                    @foreach($projects as $project)
+                        <option value="{{ $project->id }}">{{ $project->nama }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+
+        <div id="calendar-container" class="rounded-sm overflow-hidden border border-[#E8E4DC] bg-[#FAFAF8]">
+            <div id="calendar"></div>
         </div>
     </div>
 </div>
@@ -59,300 +41,213 @@
 @push('styles')
 <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
 <style>
-    /* ============ Calendar Page Styles ============ */
-
-    /* Fade-in animation */
-    .fade-in {
-        animation: calFadeIn 0.5s ease-in-out;
-    }
-    @keyframes calFadeIn {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
+    /* ============ Calendar Page Styles (Editorial Update) ============ */
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
 
     /* FullCalendar CSS Variable Overrides */
     :root {
-        --fc-border-color: var(--border-dim);
-        --fc-daygrid-event-dot-width: 8px;
-        --fc-today-bg-color: rgba(56, 189, 248, 0.05);
+        --fc-border-color: #E8E4DC;
+        --fc-daygrid-event-dot-width: 6px;
+        --fc-today-bg-color: #FAFAF8;
         --fc-page-bg-color: transparent;
     }
 
-    /* Calendar Container */
     #calendar-container {
-        background: var(--bg-card);
-        border: 1px solid var(--border-dim);
-        height: 75vh;
-        min-height: 600px;
+        border-radius: 2px;
+        height: 65vh;
+        min-height: 500px;
     }
 
     @media (max-width: 991px) {
         #calendar-container {
-            height: 600px;
+            height: 500px;
         }
     }
 
     .fc {
         padding: 1rem;
-        font-family: inherit;
+        font-family: 'Inter', sans-serif;
     }
 
     /* Toolbar Title */
     .fc .fc-toolbar-title {
-        font-size: 1.25rem;
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
         font-weight: 700;
-        color: var(--text-primary);
-        text-transform: capitalize;
+        color: #1a1a18;
     }
 
     /* Toolbar Buttons */
     .fc .fc-button-primary {
-        background-color: var(--bg-main);
-        border-color: var(--border-bright);
-        color: var(--text-secondary);
+        background-color: #ffffff;
+        border: 1px solid #E8E4DC;
+        color: #6b6860;
         font-weight: 600;
-        text-transform: capitalize;
-        padding: 0.5rem 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-size: 0.65rem;
+        padding: 0.4rem 0.8rem;
+        border-radius: 2px;
         transition: all 0.2s ease;
+        box-shadow: none !important;
     }
 
     .fc .fc-button-primary:hover {
-        background-color: var(--border-bright);
-        color: var(--text-primary);
+        background-color: #FAFAF8;
+        color: #1a1a18;
     }
 
     .fc .fc-button-primary:not(:disabled).fc-button-active,
     .fc .fc-button-primary:not(:disabled):active {
-        background-color: var(--accent-primary);
-        color: #000;
-        border-color: var(--accent-primary);
+        background-color: #1a1a18;
+        color: #ffffff;
+        border-color: #1a1a18;
     }
 
     /* Column Headers (SEN, SEL, RAB...) */
     .fc .fc-col-header-cell-cushion {
         padding: 12px 4px;
-        color: var(--text-secondary);
-        font-size: 0.8rem;
+        color: #6b6860;
+        font-size: 0.65rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 1px;
+        letter-spacing: 0.1em;
     }
 
     /* Day Numbers */
     .fc .fc-daygrid-day-number {
-        padding: 12px;
-        color: var(--text-secondary);
-        font-size: 0.9rem;
+        padding: 8px 12px;
+        color: #6b6860;
+        font-size: 0.75rem;
+        font-weight: 500;
     }
 
     /* Today Highlight */
     .fc .fc-day-today .fc-daygrid-day-number {
-        color: var(--accent-primary);
-        font-weight: bold;
+        color: #1a1a18;
+        font-weight: 800;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        text-decoration-thickness: 2px;
+        text-decoration-color: #1a1a18;
     }
 
     .fc .fc-daygrid-day.fc-day-today {
         background-color: var(--fc-today-bg-color) !important;
     }
 
-    /* Non-current month dates — visible but subtly different */
-    .fc .fc-daygrid-day.fc-day-other {
-        background-color: rgba(255, 255, 255, 0.015);
-    }
-
-    .fc .fc-daygrid-day.fc-day-other .fc-daygrid-day-number {
-        opacity: 0.5;
-        color: var(--text-secondary);
-    }
-
+    /* Events Styling (Editorial Pill Update) */
     .fc-event {
-        border-radius: 6px !important;
-        padding: 4px 8px !important;
-        font-size: 0.75rem !important;
-        font-weight: 600 !important;
+        background-color: #ffffff !important;
+        border: 1px solid #E8E4DC !important;
+        border-radius: 2px !important;
+        padding: 3px 6px !important;
         margin: 2px 4px !important;
-        border: none !important;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02) !important;
         cursor: pointer !important;
-        transition: transform 0.2s ease, box-shadow 0.2s ease !important;
-        color: #ffffff !important;
+        transition: all 0.2s ease !important;
+        overflow: hidden;
     }
 
     .fc-event:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+        border-color: #1a1a18 !important;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    /* Completed Event Styling */
+    .fc-event.event-completed {
+        background-color: #FAFAF8 !important;
+        border: 1px dashed #E8E4DC !important;
+        opacity: 0.65 !important;
+        box-shadow: none !important;
+    }
+
+    .fc-event.event-completed:hover {
+        opacity: 0.9 !important;
+        border-style: solid !important;
+        border-color: #c8c4b8 !important;
+    }
+
+    /* Overdue Event Styling */
+    .fc-event.event-overdue {
+        background-color: #fef2f2 !important; /* red-50 */
+        border: 1px solid #fca5a5 !important; /* red-300 */
+    }
+
+    .fc-event.event-overdue:hover {
+        border-color: #ef4444 !important; /* red-500 */
+    }
+
+    /* Event Content Container inside defined by JS */
+    .fc-event-title-container {
+        display: flex;
+        align-items: center;
     }
 
     /* "More" Link */
-    .fc-daygrid-day-bottom {
-        padding: 2px 4px 6px 4px !important; /* Added more bottom padding to lift it up */
-    }
     .fc-daygrid-more-link {
-        color: var(--accent-primary) !important;
-        font-size: 0.7rem !important; /* Slightly smaller */
+        color: #6b6860 !important;
+        font-size: 0.65rem !important; 
         font-weight: 700 !important;
-        background: rgba(56, 189, 248, 0.15);
-        padding: 2px 8px; /* More horizontal padding, less vertical */
-        border-radius: 20px; /* Pill shape */
-        display: inline-block !important; /* Changed to inline-block for better centering */
-        width: auto !important; /* Auto width */
-        margin: 0 auto !important;
-        position: relative;
-        z-index: 4;
-        box-sizing: border-box;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        background: transparent !important;
+        padding: 2px 4px !important;
+        border-radius: 2px;
         transition: all 0.2s ease;
     }
-    .fc .fc-daygrid-day-bottom {
-        text-align: center; /* Center the inline-block link */
-    }
+
     .fc-daygrid-more-link:hover {
-        background: rgba(56, 189, 248, 0.25);
-        color: var(--accent-primary) !important;
-        transform: scale(1.05);
+        color: #1a1a18 !important;
+        background: #FAFAF8 !important;
         text-decoration: none !important;
-    }
-
-    /* Ensure day cells contain their content */
-    .fc-daygrid-day-frame {
-        overflow: hidden !important;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .fc-daygrid-day-events {
-        flex-grow: 1;
     }
 
     /* FullCalendar Default Popover (when clicking "+X more") */
     .fc-popover {
-        background-color: var(--bg-card) !important;
-        border: 1px solid var(--border-bright) !important;
-        border-radius: 12px !important;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
-        z-index: 1040 !important; /* Keep below bootstrap popover which is 1060 */
-        overflow: hidden;
+        background-color: #ffffff !important;
+        border: 1px solid #E8E4DC !important;
+        border-radius: 2px !important;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+        z-index: 1040 !important; 
+        font-family: 'Inter', sans-serif !important;
     }
+    
     .fc-popover-header {
-        background-color: rgba(255, 255, 255, 0.05) !important;
-        padding: 10px 14px !important;
-        font-size: 0.85rem;
-        font-weight: 700;
-        color: var(--text-primary) !important;
+        background-color: #FAFAF8 !important;
+        padding: 8px 12px !important;
+        border-bottom: 1px solid #E8E4DC !important;
     }
+    
     .fc-popover-title {
-        color: var(--text-primary) !important;
+        font-family: 'Playfair Display', serif !important;
+        font-size: 0.9rem !important;
+        font-weight: 700 !important;
+        color: #1a1a18 !important;
+        letter-spacing: -0.02em;
     }
+    
     .fc-popover-close {
-        color: var(--text-secondary) !important;
+        color: #6b6860 !important;
         opacity: 1 !important;
         background: transparent !important;
-        border-radius: 4px;
         transition: all 0.2s;
     }
+    
     .fc-popover-close:hover {
-        color: var(--text-primary) !important;
-        background: rgba(255, 255, 255, 0.1) !important;
+        color: #1a1a18 !important;
     }
+    
     .fc-popover-body {
         padding: 8px !important;
-        background-color: var(--bg-card) !important;
+        background-color: #ffffff !important;
     }
 
-    /* ============ Header Elements ============ */
-
-    .icon-box-primary {
-        width: 48px;
-        height: 48px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: rgba(56, 189, 248, 0.1);
-        border: 1px solid rgba(56, 189, 248, 0.2);
-        border-radius: 12px;
-        flex-shrink: 0;
-    }
-
-    /* Priority Legend */
-    .priority-legend {
-        background: var(--bg-main);
-        border: 1px solid var(--border-dim);
-    }
-
-    .legend-item {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: var(--text-secondary);
-        white-space: nowrap;
-    }
-
-    .legend-dot {
-        font-size: 0.5rem;
-    }
-
-    /* ============ Popover Styling ============ */
-
-    .popover {
-        background-color: var(--bg-card) !important;
-        border: 1px solid var(--border-bright) !important;
-        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3) !important;
-        border-radius: 12px !important;
-        z-index: 1060;
-        max-width: 280px;
-    }
-
-    .popover-header {
-        background-color: rgba(255, 255, 255, 0.03) !important;
-        border-bottom: 1px solid var(--border-dim) !important;
-        color: var(--text-primary) !important;
-        font-weight: 700 !important;
-        padding: 12px 16px !important;
-        border-radius: 12px 12px 0 0 !important;
-    }
-
-    .popover-body {
-        color: var(--text-secondary) !important;
-        padding: 16px !important;
-    }
-
-    .popover-arrow::after {
-        border-color: var(--bg-card) !important;
-    }
-
-    /* Popover internal badge fix — override custom.css transparent bg */
-    .popover .status-badge {
-        display: inline-block;
-        padding: 3px 10px;
-        border-radius: 100px;
-        font-size: 0.7rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-    .popover .status-badge.status-completed { background: rgba(74,222,128,0.15); color: #4ade80; }
-    .popover .status-badge.status-progress  { background: rgba(56,189,248,0.15); color: #38bdf8; }
-    .popover .status-badge.status-review    { background: rgba(139,92,246,0.15); color: #a78bfa; }
-    .popover .status-badge.status-pending   { background: rgba(148,163,184,0.15); color: #94a3b8; }
-
-    .text-truncate-2 {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    /* ============ Responsive ============ */
-
+    /* Responsive */
     @media (max-width: 768px) {
         .fc .fc-toolbar {
             flex-direction: column;
             gap: 1rem;
-        }
-        #calendar-container {
-            height: auto;
-            min-height: 400px;
         }
     }
 </style>
@@ -365,33 +260,27 @@
     document.addEventListener('DOMContentLoaded', function() {
         var calendarEl = document.getElementById('calendar');
         var projectFilter = document.getElementById('projectFilter');
-        var activePopovers = []; // Track all active popovers
 
-        // Helper: dispose all active popovers
-        function disposeAllPopovers() {
-            activePopovers.forEach(function(popover) {
-                try { popover.dispose(); } catch(e) {}
-            });
-            activePopovers = [];
-            // Also clean any orphaned popover DOM nodes
-            document.querySelectorAll('.popover').forEach(function(el) { el.remove(); });
-        }
+        // Custom Tooltip Element
+        var tooltipEl = document.createElement('div');
+        tooltipEl.className = 'fixed z-[9999] bg-white border border-[#E8E4DC] p-4 rounded-sm shadow-xl text-xs max-w-xs transition-opacity duration-200 pointer-events-none opacity-0 hidden';
+        document.body.appendChild(tooltipEl);
 
         // Helper: get status badge class
-        function getStatusClass(status) {
+        function getStatusStyling(status) {
             status = (status || '').toLowerCase();
-            if (status === 'completed') return 'status-completed';
-            if (status === 'progress')  return 'status-progress';
-            if (status === 'review')    return 'status-review';
-            return 'status-pending';
+            if (status === 'completed') return 'bg-[#FAFAF8] border border-[#a3b89e] text-[#81967c]';
+            if (status === 'progress')  return 'bg-[#FAFAF8] border border-[#91b3c9] text-[#7093a8]';
+            if (status === 'review')    return 'bg-[#FAFAF8] border border-[#b39ebd] text-[#90799c]';
+            return 'bg-[#FAFAF8] border border-[#c8c4b8] text-[#9a957e]';
         }
 
-        // Helper: get priority text color
-        function getPriorityColor(priority) {
+        // Helper: get priority bg class
+        function getPriorityBadge(priority) {
             priority = (priority || '').toLowerCase();
-            if (priority === 'high') return '#ef4444';
-            if (priority === 'medium') return '#f59e0b';
-            return '#10b981';
+            if (priority === 'high') return 'bg-[#c78b8b] text-white';
+            if (priority === 'medium') return 'bg-[#d6ceb5] text-[#1a1a18]';
+            return 'bg-[#a3b89e] text-white';
         }
 
         var calendar = new FullCalendar.Calendar(calendarEl, {
@@ -416,14 +305,47 @@
             moreLinkContent: function(args) {
                 return '+' + args.num + ' lainnya';
             },
-            eventContent: function(arg) {
-                let html = '<div class="fc-event-title-container" style="display:flex; align-items:center; width:100%; overflow:hidden;">';
-                if (arg.event.extendedProps.is_due_today) {
-                    html += '<i class="fas fa-clock me-1 text-warning" title="Due Today" style="font-size:0.75rem;"></i>';
-                } else if (arg.event.extendedProps.is_due_tomorrow) {
-                    html += '<i class="fas fa-calendar-day me-1 text-info" title="Due Tomorrow" style="font-size:0.75rem;"></i>';
+            eventClassNames: function(arg) {
+                var status = arg.event.extendedProps.status?.toLowerCase() || '';
+                var isOverdue = arg.event.extendedProps.is_overdue || false;
+                
+                var classes = [];
+                if (status === 'completed') {
+                    classes.push('event-completed');
+                } else if (isOverdue) {
+                    classes.push('event-overdue');
                 }
-                html += '<span class="fc-event-title text-truncate" style="flex-grow:1;">' + arg.event.title + '</span></div>';
+                return classes;
+            },
+            eventContent: function(arg) {
+                var priority = arg.event.extendedProps.priority?.toLowerCase() || 'low';
+                var status = arg.event.extendedProps.status?.toLowerCase() || '';
+                var isCompleted = status === 'completed';
+                
+                var colorDot = '#a3b89e'; // low
+                if (priority === 'high') colorDot = '#c78b8b';
+                else if (priority === 'medium') colorDot = '#d6ceb5';
+
+                let html = '<div class="fc-event-title-container" style="display:flex; align-items:center; width:100%; overflow:hidden;">';
+                
+                if (isCompleted) {
+                    html += '<i class="fas fa-check text-[#c8c4b8] mr-1.5 flex-shrink-0" style="font-size: 8px;"></i>';
+                } else {
+                    // Add tiny colored dot for priority indicator
+                    html += '<div style="width: 6px; height: 6px; border-radius: 50%; background-color: ' + colorDot + '; margin-right: 6px; flex-shrink: 0;"></div>';
+                }
+
+                if (arg.event.extendedProps.is_due_today) {
+                    html += '<i class="fas fa-clock mr-1 text-[#6b6860] title="Due Today" style="font-size:0.65rem;"></i>';
+                } else if (arg.event.extendedProps.is_due_tomorrow) {
+                    html += '<i class="fas fa-calendar-day mr-1 text-[#6b6860]" title="Due Tomorrow" style="font-size:0.65rem;"></i>';
+                }
+                
+                var isOverdue = arg.event.extendedProps.is_overdue && status !== 'completed';
+                
+                var textStyle = isCompleted ? 'text-decoration: line-through; color: #9a957e;' : 
+                                (isOverdue ? 'color: #dc2626; font-weight: 600;' : 'color: #1a1a18;');
+                html += '<span class="fc-event-title truncate" style="flex-grow:1; ' + textStyle + '">' + arg.event.title + '</span></div>';
                 return { html: html };
             },
             events: function(fetchInfo, successCallback, failureCallback) {
@@ -438,68 +360,78 @@
             eventClick: function(info) {
                 info.jsEvent.preventDefault();
                 if (info.event.url) {
-                    disposeAllPopovers();
+                    tooltipEl.classList.add('hidden');
                     window.location.href = info.event.url;
                 }
             },
             eventDidMount: function(info) {
                 var props = info.event.extendedProps;
-                var content = '<div style="min-width: 200px; font-size: 0.85rem;">' +
-                    '<div class="mb-1 d-flex align-items-baseline">' +
-                        '<strong style="color: var(--text-secondary); font-size: 0.75rem; width: 80px; flex-shrink: 0;">PROYEK</strong>' +
-                        '<span style="color: var(--text-secondary); margin-right: 8px;">:</span>' +
-                        '<span style="color: var(--text-primary); font-weight: 600;">' + (props.project || '-') + '</span>' +
+                
+                var content = '<div class="min-w-[200px]">' +
+                    '<div class="mb-3 border-b border-[#E8E4DC] pb-2">' +
+                        '<h5 class="text-sm font-bold text-[#1a1a18] font-serif">' + info.event.title + '</h5>' +
                     '</div>' +
-                    '<div class="mb-1 d-flex align-items-baseline">' +
-                        '<strong style="color: var(--text-secondary); font-size: 0.75rem; width: 80px; flex-shrink: 0;">STATUS</strong>' +
-                        '<span style="color: var(--text-secondary); margin-right: 8px;">:</span>' +
-                        '<span class="status-badge ' + getStatusClass(props.status) + '" style="font-size: 0.65rem; padding: 2px 6px;">' + (props.status || '-') + '</span>' +
-                        (props.is_overdue ? '<span class="status-badge ms-1" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; font-size: 0.65rem; padding: 2px 6px;"><i class="fas fa-exclamation-circle me-1"></i>OVERDUE</span>' : '') +
+                    '<div class="mb-2 flex items-center">' +
+                        '<strong class="text-[9px] uppercase tracking-widest text-[#9a957e] w-[80px] shrink-0">PROYEK</strong>' +
+                        '<span class="text-[#6b6860] mx-2">:</span>' +
+                        '<span class="text-[#1a1a18] font-medium">' + (props.project || '-') + '</span>' +
                     '</div>' +
-                    '<div class="mb-1 d-flex align-items-baseline">' +
-                        '<strong style="color: var(--text-secondary); font-size: 0.75rem; width: 80px; flex-shrink: 0;">PRIORITAS</strong>' +
-                        '<span style="color: var(--text-secondary); margin-right: 8px;">:</span>' +
-                        '<span class="badge ' + (props.priority && props.priority.toLowerCase() === 'high' ? 'bg-danger' : (props.priority && props.priority.toLowerCase() === 'medium' ? 'bg-warning text-dark' : 'bg-success')) + '" style="font-size: 0.65rem; padding: 3px 6px;">' + (props.priority ? props.priority.toUpperCase() : '-') + '</span>' +
+                    '<div class="mb-2 flex items-center">' +
+                        '<strong class="text-[9px] uppercase tracking-widest text-[#9a957e] w-[80px] shrink-0">STATUS</strong>' +
+                        '<span class="text-[#6b6860] mx-2">:</span>' +
+                        '<span class="text-[9px] font-bold uppercase tracking-widest rounded-sm px-2 py-0.5 ' + getStatusStyling(props.status) + '">' + (props.status || '-') + '</span>' +
+                        (props.is_overdue ? '<span class="ml-2 text-[9px] font-bold uppercase tracking-widest bg-red-50 text-red-600 border border-red-200 px-2 py-0.5 rounded-sm"><i class="fas fa-exclamation-circle mr-1"></i>OVERDUE</span>' : '') +
+                    '</div>' +
+                    '<div class="mb-2 flex items-center">' +
+                        '<strong class="text-[9px] uppercase tracking-widest text-[#9a957e] w-[80px] shrink-0">PRIORITAS</strong>' +
+                        '<span class="text-[#6b6860] mx-2">:</span>' +
+                        '<span class="text-[9px] font-bold uppercase tracking-widest rounded-sm px-2 py-0.5 ' + getPriorityBadge(props.priority) + '">' + (props.priority ? props.priority : '-') + '</span>' +
                     '</div>' +
                     (props.is_manager ? (
-                        '<div class="mb-1 d-flex align-items-baseline">' +
-                            '<strong style="color: var(--text-secondary); font-size: 0.75rem; width: 80px; flex-shrink: 0;">TUGAS KE</strong>' +
-                            '<span style="color: var(--text-secondary); margin-right: 8px;">:</span>' +
-                            '<span style="color: var(--text-primary);">' + (props.assigned_to || '-') + '</span>' +
+                        '<div class="mb-2 flex items-center">' +
+                            '<strong class="text-[9px] uppercase tracking-widest text-[#9a957e] w-[80px] shrink-0">TUGAS KE</strong>' +
+                            '<span class="text-[#6b6860] mx-2">:</span>' +
+                            '<span class="text-[#1a1a18]">' + (props.assigned_to || '-') + '</span>' +
                         '</div>'
                     ) : '') +
                     (props.description ? (
-                        '<div class="mt-2 pt-2" style="border-top: 1px dashed var(--border-dim);">' +
-                            '<strong style="color: var(--text-secondary); font-size: 0.75rem; display: block; margin-bottom: 4px;">DESKRIPSI:</strong>' +
-                            '<p class="small mb-0 text-truncate-2" style="color: var(--text-secondary); line-height: 1.4;">' + props.description + '</p>' +
+                        '<div class="mt-3 pt-3 border-t border-[#E8E4DC]">' +
+                            '<strong class="text-[9px] uppercase tracking-widest text-[#9a957e] block mb-1">DESKRIPSI:</strong>' +
+                            '<p class="text-[11px] text-[#6b6860] line-clamp-2">' + props.description + '</p>' +
                         '</div>'
                     ) : '') +
                 '</div>';
 
-                var popover = new bootstrap.Popover(info.el, {
-                    title: info.event.title,
-                    content: content,
-                    html: true,
-                    trigger: 'hover',
-                    placement: 'top',
-                    container: 'body',
-                    delay: { "show": 300, "hide": 150 }
+                info.el.addEventListener('mouseenter', function(e) {
+                    tooltipEl.innerHTML = content;
+                    tooltipEl.classList.remove('hidden');
+                    
+                    var rect = info.el.getBoundingClientRect();
+                    // Position tooltip above the event
+                    var topPos = rect.top - tooltipEl.offsetHeight - 10;
+                    if(topPos < 0) topPos = rect.bottom + 10; // flip to bottom if offscreen
+
+                    var leftPos = rect.left + (rect.width / 2) - (tooltipEl.offsetWidth / 2);
+                    // Ensure it doesnt fall off left or right edge
+                    if(leftPos < 10) leftPos = 10;
+                    if(leftPos + tooltipEl.offsetWidth > window.innerWidth - 10) leftPos = window.innerWidth - tooltipEl.offsetWidth - 10;
+
+                    tooltipEl.style.top = topPos + 'px';
+                    tooltipEl.style.left = leftPos + 'px';
+                    
+                    requestAnimationFrame(function() {
+                        tooltipEl.style.opacity = '1';
+                    });
                 });
-                activePopovers.push(popover);
-            },
-            eventWillUnmount: function(info) {
-                // Dispose popover when event element is removed from DOM
-                var popoverInstance = bootstrap.Popover.getInstance(info.el);
-                if (popoverInstance) {
-                    popoverInstance.dispose();
-                    // Remove from tracking array
-                    var idx = activePopovers.indexOf(popoverInstance);
-                    if (idx > -1) activePopovers.splice(idx, 1);
-                }
-            },
-            // Dispose popovers before re-render on navigation
-            datesSet: function() {
-                disposeAllPopovers();
+
+                info.el.addEventListener('mouseleave', function() {
+                    tooltipEl.style.opacity = '0';
+                    setTimeout(function() {
+                        if (tooltipEl.style.opacity === '0') {
+                            tooltipEl.classList.add('hidden');
+                        }
+                    }, 200);
+                });
             },
             height: '100%',
             dayMaxEvents: true,
@@ -509,9 +441,8 @@
 
         calendar.render();
 
-        // Filter change — dispose popovers first, then refetch
         projectFilter.addEventListener('change', function() {
-            disposeAllPopovers();
+            tooltipEl.classList.add('hidden');
             calendar.refetchEvents();
         });
     });

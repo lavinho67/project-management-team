@@ -207,7 +207,7 @@ class TaskController extends Controller
         $this->clearMonitoringCache($task);
 
         foreach ($task->assignees as $assignee) {
-            event(new TaskUpdated($assignee->id, 'Task status updated'));
+            event(new TaskUpdated($task, $assignee->id, 'Task status updated'));
         }
         broadcast(new \App\Events\TaskStatusUpdated($task))->toOthers();
 

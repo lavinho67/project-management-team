@@ -44,6 +44,8 @@ class TaskDeadlineService
         $review = $memberTasks->where('status', 'review')->count();
         $pending = $memberTasks->where('status', 'pending')->count();
         
+        $activeTasks = $total - $completedCount;
+        
         $overdue = $memberTasks->filter(function($task) {
             return $task->isOverdue();
         })->count();
@@ -56,6 +58,7 @@ class TaskDeadlineService
         return [
             'member' => $member,
             'total' => $total,
+            'active_tasks' => $activeTasks,
             'completed' => $completedCount,
             'completed_on_time' => $completedOnTime,
             'completed_late' => $completedLate,
@@ -69,9 +72,6 @@ class TaskDeadlineService
         ];
     }
 
-    /**
-     * Menghitung kesehatan project berdasarkan daftar task
-     */
     public function calculateProjectHealth(Project $project, Collection $projectTasks): array
     {
         $today = Carbon::today();

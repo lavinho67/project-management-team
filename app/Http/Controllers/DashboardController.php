@@ -19,6 +19,9 @@ class DashboardController extends Controller
             ->whereHas('assignees', function($query) use ($user) {
                 $query->where('user_id', $user->id);
             })
+            ->whereHas('project.members', function($query) use ($user) {
+                $query->where('users.id', $user->id);
+            })
             ->orderBy('deadline')
             ->get();
 

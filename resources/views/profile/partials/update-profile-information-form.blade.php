@@ -1,10 +1,10 @@
 <section>
-    <header class="mb-4">
-        <h5 class="fw-bold" style="color: var(--text-primary);">
+    <header class="mb-6">
+        <h5 class="font-serif font-bold text-[#1a1a18] text-lg">
             {{ __('Profile Information') }}
         </h5>
 
-        <p class="small text-secondary">
+        <p class="text-[#6b6860] text-sm mt-1">
             {{ __("Update your account's profile information and email address.") }}
         </p>
     </header>
@@ -13,53 +13,55 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-4">
+    <form method="post" action="{{ route('profile.update') }}" class="mt-4 space-y-6">
         @csrf
         @method('patch')
 
-        <div class="mb-3">
-            <label for="name" class="form-label text-secondary small text-uppercase fw-bold">{{ __('Name') }}</label>
-            <input id="name" name="name" type="text" class="form-control form-control-premium" value="{{ old('name', $user->name) }}" required autofocus autocomplete="name" />
+        <div>
+            <label for="name" class="block text-[10px] uppercase tracking-widest text-[#6b6860] font-bold mb-2">{{ __('Name') }}</label>
+            <input id="name" name="name" type="text" class="w-full bg-white border border-[#E8E4DC] text-[#1a1a18] text-sm rounded-sm px-4 py-2 focus:ring-0 focus:border-[#1a1a18] transition" value="{{ old('name', $user->name) }}" required autofocus autocomplete="name" />
             @if ($errors->has('name'))
-                <div class="text-danger small mt-1">{{ $errors->first('name') }}</div>
+                <div class="text-red-500 text-xs mt-2">{{ $errors->first('name') }}</div>
             @endif
         </div>
 
-        <div class="mb-4">
-            <label for="email" class="form-label text-secondary small text-uppercase fw-bold">{{ __('Email') }}</label>
-            <input id="email" name="email" type="email" class="form-control form-control-premium" value="{{ old('email', $user->email) }}" required autocomplete="username" />
+        <div>
+            <label for="email" class="block text-[10px] uppercase tracking-widest text-[#6b6860] font-bold mb-2">{{ __('Email') }}</label>
+            <input id="email" name="email" type="email" class="w-full bg-white border border-[#E8E4DC] text-[#1a1a18] text-sm rounded-sm px-4 py-2 focus:ring-0 focus:border-[#1a1a18] transition" value="{{ old('email', $user->email) }}" required autocomplete="username" />
             @if ($errors->has('email'))
-                <div class="text-danger small mt-1">{{ $errors->first('email') }}</div>
+                <div class="text-red-500 text-xs mt-2">{{ $errors->first('email') }}</div>
             @endif
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-                <div class="mt-3">
-                    <p class="small text-warning mb-2">
-                        <i class="fas fa-exclamation-triangle me-1"></i> {{ __('Your email address is unverified.') }}
+                <div class="mt-4">
+                    <p class="text-sm text-yellow-600 mb-2">
+                        <i class="fas fa-exclamation-triangle mr-1"></i> {{ __('Your email address is unverified.') }}
                     </p>
-                    <button form="send-verification" class="btn btn-sm btn-outline-warning">
+                    <button form="send-verification" class="text-sm text-[#1a1a18] underline hover:text-[#6b6860] transition focus:outline-none">
                         {{ __('Click here to re-send the verification email.') }}
                     </button>
 
                     @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 text-success small">
-                            <i class="fas fa-check-circle me-1"></i> {{ __('A new verification link has been sent to your email address.') }}
+                        <p class="mt-2 text-green-600 text-xs font-medium">
+                            <i class="fas fa-check-circle mr-1"></i> {{ __('A new verification link has been sent to your email address.') }}
                         </p>
                     @endif
                 </div>
             @endif
         </div>
 
-        <div class="d-flex align-items-center gap-3">
-            <button type="submit" class="btn btn-primary px-4 fw-bold">{{ __('Save Changes') }}</button>
+        <div class="flex items-center gap-4 pt-4 border-t border-[#E8E4DC]">
+            <button type="submit" class="bg-[#1a1a18] text-white px-6 py-2 rounded-sm text-sm font-medium hover:bg-[#3f3f3a] transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-[#1a1a18]">
+                {{ __('Save Changes') }}
+            </button>
 
             @if (session('status') === 'profile-updated')
-                <p class="text-success small mb-0 fw-bold"
+                <p class="text-[#a3b89e] text-sm font-medium m-0"
                    x-data="{ show: true }"
                    x-show="show"
                    x-transition
                    x-init="setTimeout(() => show = false, 2000)">
-                    <i class="fas fa-check-circle me-1"></i>{{ __('Saved.') }}
+                    <i class="fas fa-check-circle mr-1"></i>{{ __('Saved.') }}
                 </p>
             @endif
         </div>

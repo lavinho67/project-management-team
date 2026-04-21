@@ -50,9 +50,6 @@ class Project extends Model
         return round(($completed / $total) * 100);
     }
 
-    /**
-     * Check if a user has the 'manager' role in this project.
-     */
     public function isManager(User $user): bool
     {
         if ($this->relationLoaded('members')) {

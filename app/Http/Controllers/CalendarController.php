@@ -30,20 +30,64 @@ class CalendarController extends Controller
         $user = Auth::user();
         $projectId = $request->get('project_id');
         
+        // --- 1. MAPPING ROLE PER PROJECT ---
+        $allTasksProjectIds = [];      // Array ID Project dimana user sbg Creator / Manager
+        $assignedTasksProjectIds = []; // Array ID Project dimana user sbg Member biasa
+
+        // Cek project buatan user (Creator)
+        foreach ($user->createdProjects as $project) {
+            $allTasksProjectIds[] = $project->id; // Creator melihat SEMUA task
+        }
+
+        // Cek project dimana user bergabung (Manager / Member)
+        foreach ($user->projects()->withPivot('role')->get() as $project) {
+            if ($project->pivot->role === 'manager') {
+                if (!in_array($project->id, $allTasksProjectIds)) {
+                    $allTasksProjectIds[] = $project->id; // Manager melihat SEMUA task
+                }
+            } else {
+                // Sebagai Member biasa, HANYA melihat list projectnya (nanti di filter task miliknya)
+                if (!in_array($project->id, $allTasksProjectIds) && !in_array($project->id, $assignedTasksProjectIds)) {
+                    $assignedTasksProjectIds[] = $project->id;
+                }
+            }
+        }
+
+        // --- 2. PENYUSUNAN QUERY BUKAN GLOBAL, TAPI PER-PROJECT ---
         $query = Task::with(['project', 'assignees'])->whereNotNull('deadline');
         
         if ($projectId && $projectId != 'all') {
             $query->where('project_id', $projectId);
         }
         
-        // Cek permission
-        $isManager = $user->projects()->wherePivot('role', 'manager')->exists();
-        
-        if (!$isManager) {
-            $query->whereHas('assignees', function($q) use ($user) {
-                $q->where('user_id', $user->id);
-            });
-        }
+        $query->where(function ($q) use ($user, $allTasksProjectIds, $assignedTasksProjectIds) {
+            // Jika user punya project sbg Manager/Creator
+            if (count($allTasksProjectIds) > 0) {
+                $q->whereIn('project_id', $allTasksProjectIds);
+            }
+
+            // Jika user punya project sbg Member
+            if (count($assignedTasksProjectIds) > 0) {
+                if (count($allTasksProjectIds) > 0) {
+                    $q->orWhere(function ($subQ) use ($user, $assignedTasksProjectIds) {
+                        $subQ->whereIn('project_id', $assignedTasksProjectIds)
+                            ->whereHas('assignees', function ($a) use ($user) {
+                                 $a->where('users.id', $user->id); // Hanya task miliknya
+                            });
+                    });
+                } else {
+                    $q->whereIn('project_id', $assignedTasksProjectIds)
+                    ->whereHas('assignees', function ($a) use ($user) {
+                        $a->where('users.id', $user->id);
+                    });
+                }
+            }
+
+            // Tembok keamanan ekstrim: Jika tak punya project, pastikan kosong.
+            if (empty($allTasksProjectIds) && empty($assignedTasksProjectIds)) {
+                $q->whereNull('id'); 
+            }
+        });
         
         $tasks = $query->get();
         
@@ -57,7 +101,11 @@ class CalendarController extends Controller
             $isDueToday = $taskDeadline->isSameDay($today) && $task->status !== 'completed';
             $isDueTomorrow = $taskDeadline->isSameDay($tomorrow) && $task->status !== 'completed';
             
-            // Urutan prioritas tampilan: Overdue (1), Due Today (2), Due Tomorrow (3), Others (4)
+            // Evaluasi khusus PER-TASK untuk badge "is_manager"
+            // Apakah di project INI dia Manager/Creator?
+            $isManagerForThisTask = in_array($task->project_id, $allTasksProjectIds);
+
+            // Urutan prioritas tampilan
             $sortOrder = 4;
             if ($isOverdue) $sortOrder = 1;
             elseif ($isDueToday) $sortOrder = 2;
@@ -84,11 +132,11 @@ class CalendarController extends Controller
                 'extendedProps' => [
                     'sortOrder' => $sortOrder,
                     'project' => $task->project->nama ?? 'No Project',
-                    'status' => \App\Models\Task::getStatusLabel($task->status, $isManager),
+                    'status' => \App\Models\Task::getStatusLabel($task->status, $isManagerForThisTask),
                     'priority' => ucfirst($task->priority),
                     'description' => $task->deskripsi ?? '',
                     'assigned_to' => $task->assignees->pluck('name')->implode(', '),
-                    'is_manager' => $isManager,
+                    'is_manager' => $isManagerForThisTask, // Murni boolean untuk project saat ini
                     'is_overdue' => $isOverdue,
                     'is_due_today' => $isDueToday,
                     'is_due_tomorrow' => $isDueTomorrow

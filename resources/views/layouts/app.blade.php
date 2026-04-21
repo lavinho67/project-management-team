@@ -10,124 +10,177 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- Scripts -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
-    <!-- <link rel="stylesheet" href="{{ mix('css/app.css') }}"> -->
+
+    <!-- Tailwind & Alpine Setup -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Georgia', 'serif'],
+                    },
+                    colors: {
+                        editorial: {
+                            bg: '#FAFAF8',
+                            card: '#FFFFFF',
+                            border: '#E8E4DC',
+                            primary: '#1a1a18',
+                            secondary: '#6b6860',
+                            accent: '#9a957e'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
     @stack('styles')
+    
+    <style>
+        /* Base overrides to prevent select2/sweetalert clashes with tailwind */
+        [x-cloak] { display: none !important; }
+        .select2-container--default .select2-selection--single {
+            border: 1px solid #E8E4DC !important;
+            border-radius: 0.125rem !important;
+            height: 42px !important;
+            display: flex !important;
+            align-items: center !important;
+            box-shadow: none !important;
+        }
+    </style>
 </head>
-<body class="antialiased">
-    <div class="sidebar shadow-lg">
-        <div class="sidebar-header">
-            <h4>Task Management</h4>
+<body class="antialiased bg-[#FAFAF8] text-[#1a1a18] font-sans font-light h-screen flex overflow-hidden" x-data="{ sidebarOpen: false }">
+    
+    <!-- Mobile Sidebar Overlay -->
+    <div x-show="sidebarOpen" x-transition.opacity class="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden" @click="sidebarOpen = false" x-cloak></div>
+
+    <!-- Sidebar -->
+    <nav :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#FAFAF8] border-r border-[#E8E4DC] transform transition-transform duration-300 lg:translate-x-0 lg:static lg:flex-shrink-0 flex flex-col pt-8">
+        <div class="px-8 pb-8 flex items-center justify-between">
+            <div>
+                <h4 class="font-serif font-bold text-xl text-[#1a1a18]">Task Management</h4>
+                <!-- <div class="text-[10px] uppercase tracking-widest text-[#9a957e]">Editorial Design</div> -->
+            </div>
+            <!-- Close mobile sidebar -->
+            <button @click="sidebarOpen = false" class="lg:hidden text-[#6b6860]">
+                <i class="fas fa-times"></i>
+            </button>
         </div> 
         
-        <div class="sidebar-menu">
-            <a href="{{ route('dashboard') }}" class="sidebar-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                <i class="fas fa-th-large"></i> <span>Dashboard</span>
+        <div class="flex-1 px-4 space-y-1 overflow-y-auto">
+            <a href="{{ route('dashboard') }}" class="flex items-center px-4 py-2.5 rounded-sm {{ request()->routeIs('dashboard') ? 'bg-[#1a1a18] text-[#FAFAF8] bg-opacity-5 font-semibold text-blue-600' : 'text-[#6b6860] hover:bg-[#E8E4DC] hover:bg-opacity-30' }}">
+                <i class="fas fa-th-large w-5 text-center mr-3"></i> <span class="text-sm">Dashboard</span>
             </a>
             
-            <a href="{{ route('projects.index') }}" class="sidebar-item {{ request()->routeIs('projects.*') ? 'active' : '' }}">
-                <i class="fas fa-project-diagram"></i> <span>Projects</span>
+            <a href="{{ route('projects.index') }}" class="flex items-center px-4 py-2.5 rounded-sm {{ request()->routeIs('projects.*') ? 'bg-[#1a1a18] text-[#FAFAF8] bg-opacity-5 font-semibold text-blue-600' : 'text-[#6b6860] hover:bg-[#E8E4DC] hover:bg-opacity-30' }}">
+                <i class="fas fa-project-diagram w-5 text-center mr-3"></i> <span class="text-sm">Projects</span>
             </a>
             
-            <a href="{{ route('chart.index') }}" class="sidebar-item {{ request()->routeIs('chart.index') ? 'active' : '' }}"> 
-                <i class="fas fa-chart-bar"></i> <span>Analytics</span>
+            <a href="{{ route('chart.index') }}" class="flex items-center px-4 py-2.5 rounded-sm {{ request()->routeIs('chart.index') ? 'bg-[#1a1a18] text-[#FAFAF8] bg-opacity-5 font-semibold text-blue-600' : 'text-[#6b6860] hover:bg-[#E8E4DC] hover:bg-opacity-30' }}"> 
+                <i class="fas fa-chart-bar w-5 text-center mr-3"></i> <span class="text-sm">Analytics</span>
             </a>
-            <a href="{{ route('calendar.index') }}" class="sidebar-item {{ request()->routeIs('calendar.index') ? 'active' : '' }}">
-                <i class="fas fa-calendar"></i> <span>Calendar</span>
+            
+            <a href="{{ route('calendar.index') }}" class="flex items-center px-4 py-2.5 rounded-sm {{ request()->routeIs('calendar.index') ? 'bg-[#1a1a18] text-[#FAFAF8] bg-opacity-5 font-semibold text-blue-600' : 'text-[#6b6860] hover:bg-[#E8E4DC] hover:bg-opacity-30' }}">
+                <i class="fas fa-calendar w-5 text-center mr-3"></i> <span class="text-sm">Calendar</span>
             </a>
 
             @if(Auth::user()->hasRole('admin') || Auth::user()->isManagerOfAnyProject())
-            <a href="{{ route('monitoring.index') }}" class="sidebar-item {{ request()->routeIs('monitoring.index') ? 'active' : '' }}">
-                <i class="fas fa-chart-line"></i> <span>Monitoring</span>
+            <a href="{{ route('monitoring.index') }}" class="flex items-center px-4 py-2.5 rounded-sm {{ request()->routeIs('monitoring.index') ? 'bg-[#1a1a18] text-[#FAFAF8] bg-opacity-5 font-semibold text-blue-600' : 'text-[#6b6860] hover:bg-[#E8E4DC] hover:bg-opacity-30' }}">
+                <i class="fas fa-chart-line w-5 text-center mr-3"></i> <span class="text-sm">Monitoring</span>
             </a>
             @endif
 
-            <a href="{{ route('profile.edit') }}" class="sidebar-item {{ request()->routeIs('profile.*') ? 'active' : '' }}">
-                <i class="fas fa-user-circle"></i> <span>Profile</span>
+            <a href="{{ route('profile.edit') }}" class="flex items-center px-4 py-2.5 rounded-sm {{ request()->routeIs('profile.*') ? 'bg-[#1a1a18] text-[#FAFAF8] bg-opacity-5 font-semibold text-blue-600' : 'text-[#6b6860] hover:bg-[#E8E4DC] hover:bg-opacity-30' }}">
+                <i class="fas fa-user-circle w-5 text-center mr-3"></i> <span class="text-sm">Profile</span>
             </a>
-
-            <div style="position: absolute; bottom: 30px; width: 100%; padding: 0 0.75rem;">
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <a href="{{ route('logout') }}" 
-                    class="sidebar-item text-danger border-0"
-                    onclick="confirmLogout(event)">
-                        <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
-                    </a>
-                </form>
-            </div>
         </div>
-    </div>
 
-    <div class="main-content">
-        <!-- Page Heading -->
-        <header class="mb-4 p-3 d-flex justify-content-between align-items-center border-bottom" style="border-color: var(--border-dim) !important;">
-            <div class="d-flex align-items-center">
-                <button class="btn btn-link text-secondary border-0 shadow-none d-lg-none me-2 p-0" id="sidebarToggle" style="font-size: 1.3rem;">
-                    <i class="fas fa-bars"></i>
+        <div class="p-4 mb-4">
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <a href="{{ route('logout') }}" 
+                class="flex items-center px-4 py-2.5 text-red-600 hover:bg-red-50 rounded-sm"
+                onclick="confirmLogout(event)">
+                    <i class="fas fa-sign-out-alt w-5 text-center mr-3"></i> <span class="text-sm">Logout</span>
+                </a>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0 bg-[#FAFAF8] overflow-hidden">
+        <!-- Header -->
+        <header class="h-16 flex items-center justify-between px-6 lg:px-10 border-b border-[#E8E4DC] bg-white">
+            <div class="flex items-center">
+                <button @click="sidebarOpen = true" class="lg:hidden text-[#6b6860] mr-4 focus:outline-none">
+                    <i class="fas fa-bars text-xl"></i>
                 </button>
                 @if (isset($header))
-                    <h5 class="mb-0 fw-bold">{{ $header }}</h5>
-                @else
-                    <h5 class="mb-0 fw-bold">System Online</h5>
+                    <h5 class="m-0 font-bold hidden lg:block">{{ $header }}</h5>
                 @endif
             </div>
-            <div class="user-info d-flex align-items-center">
+
+            <div class="flex items-center gap-6">
                 @if(request()->routeIs('dashboard'))
                 <!-- Global Search -->
-                <div class="position-relative me-4 d-none d-lg-block">
-                    <div class="input-group input-group-sm" style="width: 300px;">
-                        <span class="input-group-text bg-transparent border-end-0" style="border-color: var(--border-bright);">
-                            <i class="fas fa-search text-secondary"></i>
-                        </span>
+                <div class="relative hidden lg:block z-50">
+                    <div class="flex items-center bg-[#FAFAF8] border border-[#E8E4DC] rounded-sm px-3 py-1.5 w-[300px]">
+                        <i class="fas fa-search text-[#9a957e] mr-2"></i>
                         <input type="text" 
                             id="globalSearch" 
-                            placeholder="Search tasks, projects or members..." 
-                            class="form-control border-start-0 ps-0" 
-                            style="border-color: var(--border-bright); background: rgba(15, 23, 42, 0.5) !important;">
+                            placeholder="Search tasks, projects..." 
+                            class="bg-[#FAFAF8] border-0 focus:ring-0 outline-none w-full text-sm placeholder-[#9a957e]">
+                        <div class="text-[10px] text-[#9a957e] border border-[#E8E4DC] px-1 rounded ml-2">⌘K</div>
                     </div>
                     
-                    <div id="searchResults" class="position-absolute end-0 mt-2 shadow-lg rounded-3 hidden" 
-                        style="width: 400px; background: var(--bg-card); border: 1px solid var(--border-bright); z-index: 1100; max-height: 500px; overflow-y: auto;">
-                        <div class="p-3 border-bottom" style="border-color: var(--border-dim) !important;">
-                            <h6 class="mb-0 fw-bold text-secondary small text-uppercase">Search Results</h6>
+                    <div id="searchResults" class="absolute right-0 mt-2 w-[400px] bg-white border border-[#E8E4DC] rounded shadow-lg hidden">
+                        <div class="p-3 border-b border-[#E8E4DC]">
+                            <h6 class="m-0 font-bold text-[#6b6860] text-xs uppercase tracking-widest">Search Results</h6>
                         </div>
-                        <div id="searchResultsContent">
-                            <!-- Results will appear here -->
+                        <div id="searchResultsContent" class="max-h-[70vh] overflow-y-auto">
+                            <!-- Results here -->
                         </div>
                     </div>
                 </div>
                 @endif
 
-                <div class="me-3">
+                @if(request()->routeIs('dashboard'))
+                <div class="text-[#6b6860] cursor-pointer hover:text-[#1a1a18] relative">
                     <x-notification-bell />
                 </div>
-                <span class="me-3 fw-semibold text-secondary d-none d-md-block">{{ Auth::user()->name }}</span>
-                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold" 
-                     style="width: 42px; height: 42px; background: rgba(56, 189, 248, 0.1); color: var(--accent-primary); border: 1px solid var(--accent-primary);">
-                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                @endif
+                
+                <i class="fas fa-question-circle text-[#6b6860] hover:text-[#1a1a18] cursor-pointer"></i>
+
+                <div class="flex items-center gap-3 border-l border-[#E8E4DC] pl-6">
+                    <span class="hidden md:block text-sm font-medium text-[#1a1a18]">{{ Auth::user()->name }}</span>
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold bg-[#1a1a18] text-[#FAFAF8] text-sm">
+                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                    </div>
                 </div>
             </div>
         </header>
 
-        <!-- Page Content -->
-        <main>
-            {{ $slot ?? '' }}
-            @yield('content')
+        <!-- Dynamic Content -->
+        <main class="flex-1 overflow-y-auto w-full">
+            <div class="max-w-7xl mx-auto py-8 px-6 lg:px-10">
+                {{ $slot ?? '' }}
+                @yield('content')
+            </div>
         </main>
     </div>
 
+    <!-- Scripts -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    
     <script>
         function confirmLogout(event) {
             event.preventDefault();
@@ -139,10 +192,10 @@
                 text: "Sesi Anda akan berakhir!",
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#38bdf8',
-                cancelButtonColor: '#f87171',
+                confirmButtonColor: '#1a1a18',
+                cancelButtonColor: '#E8E4DC',
                 confirmButtonText: 'Ya, Logout!',
-                cancelButtonText: 'Batal'
+                cancelButtonText: '<span style="color:#1a1a18">Batal</span>'
             }).then((result) => {
                 if (result.isConfirmed) {
                     form.submit();
@@ -168,35 +221,15 @@
                 text: text,
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#f87171',
-                cancelButtonColor: '#64748b',
+                confirmButtonColor: '#e11d48',
+                cancelButtonColor: '#6b6860',
                 confirmButtonText: 'Ya, Lanjutkan!',
                 cancelButtonText: 'Batal'
             });
         }
     </script>
+    
     <script>
-        // Mobile sidebar toggle
-        document.getElementById('sidebarToggle')?.addEventListener('click', function() {
-            const sidebar = document.querySelector('.sidebar');
-            const overlay = document.getElementById('sidebarOverlay');
-            sidebar.classList.toggle('show');
-            if (sidebar.classList.contains('show')) {
-                if (!overlay) {
-                    const ov = document.createElement('div');
-                    ov.id = 'sidebarOverlay';
-                    ov.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:999;';
-                    ov.addEventListener('click', function() {
-                        sidebar.classList.remove('show');
-                        this.remove();
-                    });
-                    document.body.appendChild(ov);
-                }
-            } else {
-                overlay?.remove();
-            }
-        });
-
         @if(request()->routeIs('dashboard'))
         // Global Search Logic
         const searchInput = document.getElementById('globalSearch');
@@ -215,8 +248,7 @@
                     return;
                 }
 
-                // Show loading state
-                searchResultsContent.innerHTML = '<div class="p-4 text-center text-secondary"><i class="fas fa-spinner fa-spin me-2"></i>Searching...</div>';
+                searchResultsContent.innerHTML = '<div class="p-4 text-center text-[#6b6860]"><i class="fas fa-spinner fa-spin mr-2"></i>Searching...</div>';
                 searchResults.classList.remove('hidden');
                 
                 debounceTimer = setTimeout(() => {
@@ -230,30 +262,21 @@
                         credentials: 'same-origin'
                     })
                     .then(response => {
-                        if (!response.ok) {
-                            return response.text().then(text => {
-                                console.error('Search response error:', response.status, text.substring(0, 200));
-                                throw new Error(`Search failed (${response.status})`);
-                            });
-                        }
+                        if (!response.ok) throw new Error(`Search failed (${response.status})`);
                         return response.json();
                     })
                     .then(data => {
-                        if (data.error) {
-                            console.error('Search backend error:', data.error);
-                        }
                         renderResults(data);
                         searchResults.classList.remove('hidden');
                     })
                     .catch(err => {
                         console.error('Search error:', err);
-                        searchResultsContent.innerHTML = '<div class="p-4 text-center text-danger"><i class="fas fa-exclamation-triangle me-2"></i>Search error. Please try again.</div>';
+                        searchResultsContent.innerHTML = '<div class="p-4 text-center text-red-500"><i class="fas fa-exclamation-triangle mr-2"></i>Search error.</div>';
                         searchResults.classList.remove('hidden');
                     });
                 }, 300);
             });
 
-            // ESC key to close
             searchInput.addEventListener('keydown', function(e) {
                 if (e.key === 'Escape') {
                     searchResults.classList.add('hidden');
@@ -264,47 +287,26 @@
             function renderResults(data) {
                 let html = '';
                 
-                // Tasks section
                 if (data.tasks && data.tasks.length > 0) {
-                    html += `<div class="p-2 border-bottom" style="background: rgba(255,255,255,0.02); border-color: var(--border-dim) !important;">
-                                <span class="text-secondary small fw-bold">📋 TASKS (${data.tasks.length})</span>
-                            </div>`;
+                    html += `<div class="bg-[#FAFAF8] border-b border-[#E8E4DC] p-2 text-[10px] uppercase tracking-widest text-[#9a957e] font-bold">📋 Tasks (${data.tasks.length})</div>`;
                     data.tasks.forEach(task => {
                         const projectName = task.project ? task.project.nama : 'Unknown Project';
                         html += `
-                            <a href="/tasks/${task.id}" class="d-block p-3 text-decoration-none border-bottom search-result-item" style="border-color: var(--border-dim) !important;">
-                                <div class="fw-semibold mb-1" style="color: var(--text-primary);">${escapeHtml(task.judul)}</div>
-                                <div class="small text-secondary">${escapeHtml(projectName)} · ${escapeHtml(task.status || '')}</div>
+                            <a href="/tasks/${task.id}" class="block p-3 border-b border-[#E8E4DC] hover:bg-[#FAFAF8] transition text-sm">
+                                <div class="font-medium text-[#1a1a18] mb-1">${escapeHtml(task.judul)}</div>
+                                <div class="text-[#6b6860] text-xs">${escapeHtml(projectName)} &middot; ${escapeHtml(task.status || '')}</div>
                             </a>
                         `;
                     });
                 }
                 
-                // Projects section
                 if (data.projects && data.projects.length > 0) {
-                    html += `<div class="p-2 border-bottom" style="background: rgba(255,255,255,0.02); border-color: var(--border-dim) !important;">
-                                <span class="text-secondary small fw-bold">📁 PROJECTS (${data.projects.length})</span>
-                            </div>`;
+                    html += `<div class="bg-[#FAFAF8] border-b border-[#E8E4DC] p-2 text-[10px] uppercase tracking-widest text-[#9a957e] font-bold">📁 Projects (${data.projects.length})</div>`;
                     data.projects.forEach(project => {
                         html += `
-                            <a href="/projects/${project.id}" class="d-block p-3 text-decoration-none border-bottom search-result-item" style="border-color: var(--border-dim) !important;">
-                                <div class="fw-semibold mb-1" style="color: var(--text-primary);">${escapeHtml(project.nama)}</div>
-                                <div class="small text-secondary">${escapeHtml(project.deskripsi?.substring(0, 60) || 'No description')}</div>
-                            </a>
-                        `;
-                    });
-                }
-                
-                // Members section
-                if (data.members && data.members.length > 0) {
-                    html += `<div class="p-2 border-bottom" style="background: rgba(255,255,255,0.02); border-color: var(--border-dim) !important;">
-                                <span class="text-secondary small fw-bold">👤 MEMBERS (${data.members.length})</span>
-                            </div>`;
-                    data.members.forEach(member => {
-                        html += `
-                            <a href="/profile/${member.id}" class="d-block p-3 text-decoration-none border-bottom search-result-item" style="border-color: var(--border-dim) !important;">
-                                <div class="fw-semibold mb-1" style="color: var(--text-primary);">${escapeHtml(member.name)}</div>
-                                <div class="small text-secondary">${escapeHtml(member.email)}</div>
+                            <a href="/projects/${project.id}" class="block p-3 border-b border-[#E8E4DC] hover:bg-[#FAFAF8] transition text-sm">
+                                <div class="font-medium text-[#1a1a18] mb-1">${escapeHtml(project.nama)}</div>
+                                <div class="text-[#6b6860] text-xs">${escapeHtml(project.deskripsi?.substring(0, 60) || 'No description')}</div>
                             </a>
                         `;
                     });
@@ -312,8 +314,8 @@
                 
                 const totalResults = (data.tasks?.length || 0) + (data.projects?.length || 0) + (data.members?.length || 0);
                 if (totalResults === 0) {
-                    html = `<div class="p-4 text-center text-secondary">
-                                <i class="fas fa-search me-2"></i>No results found for "<strong>${escapeHtml(data.query)}</strong>"
+                    html = `<div class="p-4 text-center text-[#6b6860] text-sm">
+                                <i class="fas fa-search mr-2"></i>No results found for "<strong>${escapeHtml(data.query)}</strong>"
                              </div>`;
                 }
                 
@@ -327,7 +329,6 @@
                 return div.innerHTML;
             }
             
-            // Close dropdown when clicking outside
             document.addEventListener('click', function(e) {
                 if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
                     searchResults.classList.add('hidden');
@@ -336,56 +337,36 @@
         }
         @endif
     </script>
-    <style>
-        .hidden { display: none !important; }
-        .search-result-item { transition: background 0.2s; }
-        .search-result-item:hover { background: rgba(56, 189, 248, 0.08) !important; }
-    </style>
+
     @push('scripts')
     <script>
-    // Minta izin browser untuk notifikasi
     if ('Notification' in window) {
         if (Notification.permission !== 'granted' && Notification.permission !== 'denied') {
             Notification.requestPermission();
         }
     }
 
-    // Cek deadline task saat halaman dimuat
-// 🔥 PERBAIKAN: Tambahkan log untuk debugging
-function checkDeadlines() {
-    console.log('Checking deadlines...'); // Debug
-    
-    fetch('/api/deadline-reminders')
-        .then(response => response.json())
-        .then(data => {
-            console.log('API Response:', data); // Debug: lihat response dari server
-            
-            if (data.notifications && data.notifications.length > 0) {
-                console.log('Found notifications:', data.notifications.length); // Debug
-                
-                data.notifications.forEach(notif => {
-                    console.log('Showing notification for task:', notif.task_id); // Debug
-                    showNotification(notif.title, notif.body, notif.url);
-                    
-                    // Beritahu backend bahwa notifikasi sudah ditampilkan agar tidak muncul lagi
-                    fetch('/api/deadline-reminders/mark-notified', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                            'Accept': 'application/json'
-                        },
-                        body: JSON.stringify({ task_id: notif.task_id, type: notif.type })
-                    }).catch(err => console.error('Error marking notification:', err));
-                });
-            } else {
-                console.log('No notifications found or already notified'); // Debug
-            }
-        })
-        .catch(error => {
-            console.error('Error fetching deadlines:', error);
-        });
-}
+    function checkDeadlines() {
+        fetch('/api/deadline-reminders')
+            .then(response => response.json())
+            .then(data => {
+                if (data.notifications && data.notifications.length > 0) {
+                    data.notifications.forEach(notif => {
+                        showNotification(notif.title, notif.body, notif.url);
+                        fetch('/api/deadline-reminders/mark-notified', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({ task_id: notif.task_id, type: notif.type })
+                        }).catch(err => console.error(err));
+                    });
+                }
+            })
+            .catch(error => console.error(error));
+    }
 
     function showNotification(title, body, url) {
         if (Notification.permission === 'granted') {
@@ -401,17 +382,13 @@ function checkDeadlines() {
                 notification.close();
             };
             
-            // Tutup notifikasi setelah 10 detik
             setTimeout(() => notification.close(), 10000);
         }
     }
     
-    // Jalankan saat halaman dimuat
-    document.addEventListener('DOMContentLoaded', function() {
-        checkDeadlines();
-    });
-</script>
-@endpush
+    document.addEventListener('DOMContentLoaded', checkDeadlines);
+    </script>
+    @endpush
 
     @stack('scripts')
 </body>

@@ -1,132 +1,153 @@
 @extends('layouts.app')
 @section('content')
 
-{{-- ══════════════════════════════════════════════════════════ --}}
-            {{-- ANALYTICS CHART SECTION --}}
-            {{-- ══════════════════════════════════════════════════════════ --}}
-            <div class="card mt-4 shadow-sm border-0" style="background-color: transparent;">
-                {{-- Card Header --}}
-                <div class="card-header py-3" style="background-color: var(--bg-card); border-bottom: 1px solid var(--border-dim) !important; border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem; border: 1px solid var(--border-dim);">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <h5 class="mb-0 fw-bold" style="color: var(--text-primary);">
-                            <i class="fas fa-chart-bar me-2" style="color: var(--accent-primary);"></i>Chart
-                        </h5>
-                        <div class="d-flex gap-2 flex-wrap align-items-center">
-                            <span id="activeTasksBadge" class="badge bg-primary-soft text-primary px-2 py-1 shadow-sm d-flex align-items-center" style="display: none !important; font-size: 0.75rem; border: 1px solid rgba(56, 189, 248, 0.3);">
-                                <i class="fas fa-info-circle me-1"></i>Active Tasks Only
-                            </span>
-                            <select id="projectFilter" class="form-select form-select-sm" style="width: auto; font-size: 0.8rem; padding: 0.35rem 2rem 0.35rem 0.75rem;">
-                                <!-- Diisi secara async -->
-                            </select>
-                            <select id="chartType" class="form-select form-select-sm" style="width: auto; font-size: 0.8rem; padding: 0.35rem 2rem 0.35rem 0.75rem;">
-                                <option value="status">Task Status</option>
-                                <option value="priority">Task Priority</option>
-                                <option value="trend">Completion Trend</option>
-                            </select>
-                            <select id="priorityGroupBy" class="form-select form-select-sm" style="width: auto; font-size: 0.8rem; padding: 0.35rem 2rem 0.35rem 0.75rem; display: none;">
-                                <option value="project">By Project</option>
-                                <option value="member">By Member</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                {{-- Card Body (Chart Canvas) --}}
-                <div class="card-body p-3" style="background-color: var(--bg-card); border: 1px solid var(--border-dim); border-top: none; border-bottom-left-radius: 0.5rem; border-bottom-right-radius: 0.5rem; position: relative; height: 380px;">
-                    <div id="chartLoading" style="display:none; position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; background: rgba(15,23,42,0.6); border-radius: 0 0 0.5rem 0.5rem;">
-                        <div class="spinner-border text-info" role="status" style="width: 2rem; height: 2rem;">
-                            <span class="visually-hidden">Loading...</span>
-                        </div>
-                    </div>
-                    <canvas id="dashboardChart"></canvas>
-                </div>
+<div class="max-w-7xl mx-auto mb-10">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4 border-b border-[#E8E4DC] pb-6">
+        <div>
+            <h1 class="text-3xl font-serif font-bold text-[#1a1a18] mb-2">Chart Analytics</h1>
+            <!-- <p class="text-[#6b6860] font-light text-sm">Visualize operational throughput and logic patterns</p> -->
+        </div>
+        
+        <div class="flex flex-wrap items-center gap-3">
+            <span id="activeTasksBadge" class="hidden items-center bg-[#FAFAF8] border border-[#c8c4b8] text-[#1a1a18] text-[9px] font-bold uppercase tracking-widest px-3 py-2 rounded-sm shadow-sm">
+                <i class="fas fa-filter mr-2 text-[#9a957e]"></i> Active Tasks Filter
+            </span>
+
+            <div class="relative">
+                <label class="absolute -top-4 left-0 text-[9px] font-bold uppercase tracking-widest text-[#9a957e]">Context</label>
+                <select id="projectFilter" class="appearance-none bg-white border border-[#E8E4DC] text-sm text-[#1a1a18] pl-4 pr-10 py-2 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] cursor-pointer shadow-sm">
+                    <!-- Loaded dynamically -->
+                </select>
+                <i class="fas fa-chevron-down absolute right-3 top-3 text-[10px] text-[#9a957e] pointer-events-none"></i>
             </div>
+            
+            <div class="relative">
+                <label class="absolute -top-4 left-0 text-[9px] font-bold uppercase tracking-widest text-[#9a957e]">Metric</label>
+                <select id="chartType" class="appearance-none bg-white border border-[#E8E4DC] text-sm text-[#1a1a18] pl-4 pr-10 py-2 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] cursor-pointer shadow-sm">
+                    <option value="status">Task Status</option>
+                    <option value="priority">Task Priority Map</option>
+                    <option value="trend">Completion Velocity</option>
+                </select>
+                <i class="fas fa-chevron-down absolute right-3 top-3 text-[10px] text-[#9a957e] pointer-events-none"></i>
+            </div>
+
+            <div class="relative" id="priorityGroupByContainer" style="display: none;">
+                <label class="absolute -top-4 left-0 text-[9px] font-bold uppercase tracking-widest text-[#9a957e]">Segmentation</label>
+                <select id="priorityGroupBy" class="appearance-none bg-white border border-[#E8E4DC] text-sm text-[#1a1a18] pl-4 pr-10 py-2 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] cursor-pointer shadow-sm">
+                    <option value="project">By Operation</option>
+                    <option value="member">By Operative</option>
+                </select>
+                <i class="fas fa-chevron-down absolute right-3 top-3 text-[10px] text-[#9a957e] pointer-events-none"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart Canvas Container -->
+    <div class="bg-white border border-[#E8E4DC] rounded-sm p-6 shadow-sm relative h-[450px]">
+        <div id="chartLoading" class="hidden absolute inset-0 z-10 flex-col items-center justify-center bg-white/90 backdrop-blur-sm rounded-sm">
+            <i class="fas fa-circle-notch fa-spin text-[#1a1a18] text-2xl mb-3"></i>
+            <span class="text-[#6b6860] uppercase tracking-widest font-bold text-[10px]">Processing Telemetry...</span>
+        </div>
+        <canvas id="dashboardChart"></canvas>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     let chart;
 
-    // ── Dark theme defaults for Chart.js ──────────────────────
+    // ── Editorial Design Theme for Chart.js ──────────────────────
     const CHART_COLORS = {
-        grid:      'rgba(255,255,255,0.06)',
-        tick:      '#94a3b8',
-        title:     '#94a3b8',
-        legendTxt: '#f8fafc',
-        tooltipBg: '#1e293b',
-        tooltipBorder: '#334155',
-        tooltipTitle: '#38bdf8',
-        tooltipBody: '#f8fafc',
+        grid:          '#E8E4DC',      // Light border color
+        tick:          '#6b6860',      // Secondary text
+        title:         '#1a1a18',      // Primary text
+        legendTxt:     '#1a1a18',
+        tooltipBg:     '#1a1a18',      // Dark tooltips for contrast
+        tooltipBorder: '#000000',
+        tooltipTitle:  '#FAFAF8',
+        tooltipBody:   '#c8c4b8',
     };
 
+    // Muted, sophisticated palette honoring the editorial design
     const STATUS_PALETTE = {
-        pending:   { bg: 'rgba(251,191,36,0.75)', border: '#fbbf24' },
-        progress:  { bg: 'rgba(56,189,248,0.75)',  border: '#38bdf8' },
-        review:    { bg: 'rgba(139,92,246,0.75)',   border: '#8b5cf6' },
-        'awaiting approval': { bg: 'rgba(139,92,246,0.75)', border: '#8b5cf6' },
-        'in progress': { bg: 'rgba(56,189,248,0.75)', border: '#38bdf8' },
-        completed: { bg: 'rgba(74,222,128,0.75)',   border: '#4ade80' },
+        pending:   { bg: '#d6ceb5', border: '#b5ad96' }, // Muted gold/tan
+        progress:  { bg: '#91b3c9', border: '#7093a8' }, // Slate blue
+        review:    { bg: '#b39ebd', border: '#90799c' }, // Muted purple/mauve
+        'awaiting approval': { bg: '#b39ebd', border: '#90799c' },
+        'in progress': { bg: '#91b3c9', border: '#7093a8' },
+        completed: { bg: '#a3b89e', border: '#81967c' }, // Sage green
     };
 
     const PRIORITY_PALETTE = {
-        high:   { bg: 'rgba(248,113,113,0.75)', border: '#f87171' },
-        medium: { bg: 'rgba(251,191,36,0.75)',   border: '#fbbf24' },
-        low:    { bg: 'rgba(74,222,128,0.75)',    border: '#4ade80' },
+        high:   { bg: '#c78b8b', border: '#a86a6a' }, // Dusty brick red
+        medium: { bg: '#d6ceb5', border: '#b5ad96' }, // Muted gold
+        low:    { bg: '#a3b89e', border: '#81967c' }, // Sage green
     };
 
     // ── Shared axis & plugin config builders ──────────────────
-    function darkScales(xLabel, yLabel) {
+    function elegantScales(xLabel, yLabel) {
         return {
             x: {
-                grid:  { color: CHART_COLORS.grid, drawBorder: false },
-                ticks: { color: CHART_COLORS.tick, font: { size: 11 } },
-                title: { display: !!xLabel, text: xLabel || '', color: CHART_COLORS.title, font: { size: 12, weight: '600' } },
+                grid:  { color: CHART_COLORS.grid, drawBorder: false, tickLength: 0 },
+                ticks: { color: CHART_COLORS.tick, font: { family: "'Inter', sans-serif", size: 10, weight: '600' }, padding: 8 },
+                title: { display: !!xLabel, text: xLabel || '', color: CHART_COLORS.title, font: { family: "'Inter', sans-serif", size: 9, weight: '700', style: 'normal' }, padding: {top: 10} },
             },
             y: {
                 beginAtZero: true,
-                grid:  { color: CHART_COLORS.grid, drawBorder: false },
+                grid:  { color: CHART_COLORS.grid, drawBorder: false, borderDash: [4, 4] },
+                border: { display: false },
                 ticks: {
                     color: CHART_COLORS.tick,
-                    font: { size: 11 },
-                    precision: 0,               // integer only
+                    font: { family: "'Inter', sans-serif", size: 10, weight: '600' },
+                    padding: 8,
+                    precision: 0,
                     stepSize: 1,
                 },
-                title: { display: !!yLabel, text: yLabel || '', color: CHART_COLORS.title, font: { size: 12, weight: '600' } },
+                title: { display: !!yLabel, text: yLabel || '', color: CHART_COLORS.title, font: { family: "'Inter', sans-serif", size: 9, weight: '700' }, padding: {bottom: 10} },
             },
         };
     }
 
-    function darkTooltip(customCb) {
+    function elegantTooltip(customCb) {
         return {
             backgroundColor: CHART_COLORS.tooltipBg,
             borderColor:     CHART_COLORS.tooltipBorder,
             borderWidth:     1,
             titleColor:      CHART_COLORS.tooltipTitle,
             bodyColor:       CHART_COLORS.tooltipBody,
-            titleFont:       { size: 13, weight: '700' },
-            bodyFont:        { size: 12 },
+            titleFont:       { family: "'Inter', sans-serif", size: 11, weight: '700' },
+            bodyFont:        { family: "'Inter', sans-serif", size: 10 },
             padding:         12,
-            cornerRadius:    8,
+            cornerRadius:    2, // Sharp corners
             displayColors:   true,
             boxPadding:      4,
             callbacks:       customCb,
         };
     }
 
-    function darkLegend(show, pos) {
+    function elegantLegend(show, pos) {
         return {
             display:  show,
             position: pos || 'top',
             labels: {
                 color: CHART_COLORS.legendTxt,
-                padding: 16,
+                padding: 20,
                 usePointStyle: true,
-                pointStyle: 'rectRounded',
-                font: { size: 12 },
+                pointStyle: 'rect',
+                font: { family: "'Inter', sans-serif", size: 10, weight: '600' },
             },
         };
     }
 
     // ── Loading helpers ───────────────────────────────────────
-    function showLoading() { document.getElementById('chartLoading').style.display = 'flex'; }
-    function hideLoading() { document.getElementById('chartLoading').style.display = 'none'; }
+    function showLoading() { 
+        document.getElementById('chartLoading').classList.remove('hidden'); 
+        document.getElementById('chartLoading').classList.add('flex'); 
+    }
+    function hideLoading() { 
+        document.getElementById('chartLoading').classList.add('hidden'); 
+        document.getElementById('chartLoading').classList.remove('flex'); 
+    }
 
     // ── Load projects dropdown ────────────────────────────────
     function loadProjects() {
@@ -136,7 +157,7 @@
                 const sel = document.getElementById('projectFilter');
                 sel.innerHTML = '';
                 if (!projects.length) {
-                    sel.innerHTML = '<option value="">Belum ada project</option>';
+                    sel.innerHTML = '<option value="">No active projects</option>';
                 } else {
                     projects.forEach(p => {
                         sel.innerHTML += `<option value="${p.id}">${p.nama}</option>`;
@@ -167,24 +188,23 @@
             .then(data => {
                 if (chart) chart.destroy();
                 
-                // Show/hide priorityGroupBy depending on user role (isManager) from backend response
+                const groupContainer = document.getElementById('priorityGroupByContainer');
                 if (chartType === 'priority' && data.isManager) {
-                    document.getElementById('priorityGroupBy').style.display = 'inline-block';
+                    groupContainer.style.display = 'block';
                 } else if (chartType === 'priority' && !data.isManager) {
-                    // Force group_by member and hide filter when user is just a member testing their own tasks
-                    document.getElementById('priorityGroupBy').style.display = 'none';
+                    groupContainer.style.display = 'none';
                     if(priorityGroup !== 'member') {
                         document.getElementById('priorityGroupBy').value = 'member';
                         loadChart();
-                        return; // Halt and reload chart with correct param
+                        return;
                     }
                 } else {
-                    document.getElementById('priorityGroupBy').style.display = 'none';
+                    groupContainer.style.display = 'none';
                 }
 
+                Chart.defaults.font.family = "'Inter', sans-serif";
                 const ctx = document.getElementById('dashboardChart').getContext('2d');
 
-                // Tooltip callback builder
                 function tooltipLabel(context) {
                     const idx = context.dataIndex;
                     const dsIdx = context.datasetIndex;
@@ -198,10 +218,10 @@
                         else if (dsIdx === 2) taskList = data.lowDetails ? data.lowDetails[idx] : [];
                     }
 
-                    let lines = [context.dataset.label + ': ' + context.formattedValue];
+                    let lines = [context.dataset.label.toUpperCase() + ': ' + context.formattedValue];
                     if (taskList && taskList.length) {
                         lines.push('');
-                        lines.push('📋 Daftar Tugas:');
+                        lines.push('TASK:');
                         lines = lines.concat(taskList);
                     }
                     return lines;
@@ -211,20 +231,19 @@
 
                 // ────── STATUS ──────
                 if (chartType === 'status') {
-                    const bgColors = data.labels.map(l => (STATUS_PALETTE[l.toLowerCase()] || {}).bg || 'rgba(148,163,184,0.5)');
-                    const bdColors = data.labels.map(l => (STATUS_PALETTE[l.toLowerCase()] || {}).border || '#94a3b8');
+                    const bgColors = data.labels.map(l => (STATUS_PALETTE[l.toLowerCase()] || {}).bg || '#c8c4b8');
+                    const bdColors = data.labels.map(l => (STATUS_PALETTE[l.toLowerCase()] || {}).border || '#9a957e');
 
                     chart = new Chart(ctx, {
                         type: 'bar',
                         data: {
-                            labels: data.labels,
+                            labels: data.labels.map(l => l.toUpperCase()),
                             datasets: [{
-                                label: 'Jumlah Task',
+                                label: 'Volume',
                                 data: data.data,
                                 backgroundColor: bgColors,
                                 borderColor: bdColors,
-                                borderWidth: 1.5,
-                                borderRadius: 6,
+                                borderWidth: 1,
                                 borderSkipped: false,
                                 maxBarThickness: 60,
                             }],
@@ -232,11 +251,11 @@
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            animation: { duration: 600, easing: 'easeOutQuart' },
-                            scales: darkScales('Status', 'Jumlah Task'),
+                            animation: { duration: 800, easing: 'easeOutQuart' },
+                            scales: elegantScales('STATUS METRIC', 'PROTOCOL COUNT'),
                             plugins: {
-                                legend: darkLegend(false),
-                                tooltip: darkTooltip(tooltipCb),
+                                legend: elegantLegend(false),
+                                tooltip: elegantTooltip(tooltipCb),
                             },
                         },
                     });
@@ -244,28 +263,31 @@
                 // ────── TREND ──────
                 } else if (chartType === 'trend') {
                     chart = new Chart(ctx, {
-                        type: 'bar',
+                        type: 'line', // Switched to line chart for trend analysis (more editorial)
                         data: {
                             labels: data.labels,
                             datasets: [{
-                                label: 'Task Selesai',
+                                label: 'Completions',
                                 data: data.data,
-                                backgroundColor: 'rgba(74,222,128,0.6)',
-                                borderColor: '#4ade80',
-                                borderWidth: 1.5,
-                                borderRadius: 4,
-                                borderSkipped: false,
-                                maxBarThickness: 36,
+                                backgroundColor: STATUS_PALETTE.completed.bg + '40', // transparent
+                                borderColor: STATUS_PALETTE.completed.border,
+                                borderWidth: 2,
+                                pointBackgroundColor: '#fff',
+                                pointBorderColor: STATUS_PALETTE.completed.border,
+                                pointBorderWidth: 2,
+                                pointRadius: 4,
+                                fill: true,
+                                tension: 0.3
                             }],
                         },
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            animation: { duration: 600, easing: 'easeOutQuart' },
-                            scales: darkScales('Tanggal', 'Jumlah Task'),
+                            animation: { duration: 800, easing: 'easeOutQuart' },
+                            scales: elegantScales('DATE', 'COMPLETED VOLUME'),
                             plugins: {
-                                legend: darkLegend(false),
-                                tooltip: darkTooltip(tooltipCb),
+                                legend: elegantLegend(false),
+                                tooltip: elegantTooltip(tooltipCb),
                             },
                         },
                     });
@@ -278,33 +300,27 @@
                             labels: data.labels,
                             datasets: [
                                 {
-                                    label: 'High',
+                                    label: 'HIGH PRIORITY',
                                     data: data.high,
                                     backgroundColor: PRIORITY_PALETTE.high.bg,
                                     borderColor: PRIORITY_PALETTE.high.border,
-                                    borderWidth: 1.5,
-                                    borderRadius: 4,
-                                    borderSkipped: false,
+                                    borderWidth: 1,
                                     maxBarThickness: 40,
                                 },
                                 {
-                                    label: 'Medium',
+                                    label: 'MEDIUM PRIORITY',
                                     data: data.medium,
                                     backgroundColor: PRIORITY_PALETTE.medium.bg,
                                     borderColor: PRIORITY_PALETTE.medium.border,
-                                    borderWidth: 1.5,
-                                    borderRadius: 4,
-                                    borderSkipped: false,
+                                    borderWidth: 1,
                                     maxBarThickness: 40,
                                 },
                                 {
-                                    label: 'Low',
+                                    label: 'LOW PRIORITY',
                                     data: data.low,
                                     backgroundColor: PRIORITY_PALETTE.low.bg,
                                     borderColor: PRIORITY_PALETTE.low.border,
-                                    borderWidth: 1.5,
-                                    borderRadius: 4,
-                                    borderSkipped: false,
+                                    borderWidth: 1,
                                     maxBarThickness: 40,
                                 },
                             ],
@@ -312,11 +328,11 @@
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            animation: { duration: 600, easing: 'easeOutQuart' },
-                            scales: darkScales(data.type === 'project' ? 'Project' : 'Member', 'Jumlah Task'),
+                            animation: { duration: 800, easing: 'easeOutQuart' },
+                            scales: elegantScales(data.type === 'project' ? 'OPERATION' : 'OPERATIVE', 'PROTOCOL COUNT'),
                             plugins: {
-                                legend: darkLegend(true, 'top'),
-                                tooltip: darkTooltip(tooltipCb),
+                                legend: elegantLegend(true, 'top'),
+                                tooltip: elegantTooltip(tooltipCb),
                             },
                         },
                     });
@@ -328,9 +344,9 @@
     // ── Event listeners ──────────────────────────────────────
     document.getElementById('chartType').addEventListener('change', function() {
         if(this.value !== 'priority') {
-            document.getElementById('priorityGroupBy').style.display = 'none';
+            document.getElementById('priorityGroupByContainer').style.display = 'none';
         }
-        document.getElementById('activeTasksBadge').style.setProperty('display', this.value === 'priority' ? 'flex' : 'none', 'important');
+        document.getElementById('activeTasksBadge').style.display = this.value === 'priority' ? 'inline-flex' : 'none';
         loadChart();
     });
 

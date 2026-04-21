@@ -1,260 +1,235 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid px-4 py-4">
-    <!-- Header Section -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="mb-10">
+    <!-- Header Level -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
-            <h2 class="fw-bold text-white mb-1">Monitoring Dashboard</h2>
-            <p class="text-secondary mb-0">Pantau performa tim dan kesehatan proyek secara real-time.</p>
+            <h1 class="text-3xl font-serif font-bold text-[#1a1a18] mb-2">System Monitoring</h1>
+            <!-- <p class="text-[#6b6860] font-light text-sm">Real-time overview of platform health and active workloads.</p> -->
         </div>
-        <div class="d-none d-md-block">
-            <span class="badge bg-primary-soft text-primary px-3 py-2 rounded-pill shadow-sm">
-                <i class="fas fa-calendar-alt me-2"></i>{{ now()->format('d M Y') }}
-            </span>
-        </div>
-    </div>
-
-    <!-- Filter Section & Context (Premium Design) -->
-    <div class="glass-card p-4 mb-5 border-0 shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+        
+        <!-- Filter Form replaces the dummy Export button from design -->
         @if(!$isSingleProjectUser)
-        <form method="GET" action="{{ route('monitoring.index') }}" class="row g-3 align-items-end flex-grow-1 m-0">
-            <div class="col-md-6 col-lg-5 px-0">
-                <label class="form-label text-secondary small fw-bold mb-2">
-                    <i class="fas fa-filter me-1 text-primary"></i> FILTER BY PROJECT
-                </label>
-                <div class="input-group">
-                    <span class="input-group-text bg-dark-soft border-0 text-secondary pe-0">
-                        <i class="fas fa-filter me-2 text-primary"></i>
-                    </span>
-                    <select name="project_id" class="form-select bg-dark-soft border-0 text-white shadow-none ps-3" onchange="this.form.submit()" style="cursor: pointer;">
-                        <option value="all" {{ $isAllProjects ? 'selected' : '' }}>
-                            All Active Projects ({{ $allManagedProjects->count() }})
+        <form method="GET" action="{{ route('monitoring.index') }}" class="flex items-center gap-3">
+            <div class="relative">
+                <i class="fas fa-filter absolute left-3 top-1/2 transform -translate-y-1/2 text-[#9a957e] text-xs pointer-events-none"></i>
+                <select name="project_id" class="appearance-none bg-white border border-[#E8E4DC] rounded-sm pl-8 pr-8 py-2 text-xs text-[#1a1a18] focus:outline-none focus:ring-1 focus:ring-[#1a1a18] cursor-pointer shadow-sm w-full md:w-64" onchange="this.form.submit()">
+                    <option value="all" {{ $isAllProjects ? 'selected' : '' }}>
+                        All Active Projects ({{ $allManagedProjects->count() }})
+                    </option>
+                    @foreach($allManagedProjects as $project)
+                        <option value="{{ $project->id }}" {{ $selectedProjectId == $project->id ? 'selected' : '' }}>
+                            {{ Str::limit($project->nama, 25) }}
                         </option>
-                        @foreach($allManagedProjects as $project)
-                            <option value="{{ $project->id }}" {{ $selectedProjectId == $project->id ? 'selected' : '' }}>
-                                {{ $project->nama }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+                    @endforeach
+                </select>
+                <i class="fas fa-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-[#9a957e] text-[10px] pointer-events-none"></i>
             </div>
-            <div class="col-md-3">
-                @if(!$isAllProjects)
-                    <a href="{{ route('monitoring.index') }}" class="btn btn-outline-danger btn-sm rounded-pill px-3 mb-1">
-                        <i class="fas fa-times me-1"></i> Clear Filter
-                    </a>
-                @endif
-            </div>
+            @if(!$isAllProjects)
+                <a href="{{ route('monitoring.index') }}" class="text-[10px] uppercase tracking-widest text-red-600 hover:-translate-y-0.5 transition" title="Clear Filter">
+                    <i class="fas fa-times"></i> Clear
+                </a>
+            @endif
         </form>
         @else
-        <div>
-            <label class="form-label text-secondary small fw-bold mb-2">
-                <i class="fas fa-project-diagram me-1 text-primary"></i> ACTIVE PROJECT
-            </label>
-            <h4 class="text-white fw-bold mb-0">{{ $activeProjectName }}</h4>
+        <div class="text-right">
+            <div class="text-[10px] uppercase tracking-widest text-[#9a957e] mb-1">Active Project</div>
+            <div class="font-medium text-[#1a1a18]">{{ $activeProjectName }}</div>
         </div>
         @endif
-        
-        <div class="text-md-end mt-3 mt-md-0">
-            <!-- <span class="badge {{ $isAllProjects ? 'bg-primary-soft text-primary' : 'bg-success-soft text-success' }} px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem;">
-                <i class="fas {{ $isAllProjects ? 'fa-globe' : 'fa-crosshairs' }} me-2"></i> Mode: {{ $isAllProjects ? 'All Projects' : 'Single Project' }}
-            </span> -->
-        </div>
     </div>
 
-    <!-- Quick Stats Section -->
-    <div class="row g-4 mb-5">
-        <div class="col-xl-3 col-md-6">
-            <div class="stats-card glass-card h-100 p-4 border-start-primary">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <div class="stats-icon bg-primary-gradient shadow-primary">
-                        <i class="fas fa-users"></i>
-                    </div>
-                    <span class="text-secondary small fw-bold">TOTAL MEMBERS</span>
-                </div>
-                <h2 class="display-6 fw-bold text-white mb-1">{{ $totalMembers }}</h2>
-                <div class="small text-secondary text-truncate" title="{{ $activeProjectName }}"><i class="fas fa-hashtag me-1"></i>{{ $activeProjectName }}</div>
+    <!-- Quick Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-12">
+        <div class="bg-white border border-[#E8E4DC] rounded p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h6 class="text-[10px] tracking-widest uppercase text-[#9a957e]">Total Members</h6>
+                <div class="text-[#E8E4DC]"><i class="fas fa-users text-xl"></i></div>
+            </div>
+            <div class="text-4xl font-sans font-light text-[#1a1a18] mb-2">{{ $totalMembers }}</div>
+            <div class="text-xs text-[#6b6860] truncate"><i class="fas fa-hashtag text-[10px] mr-1"></i>{{ $activeProjectName }}</div>
+        </div>
+
+        <div class="bg-white border border-[#E8E4DC] rounded p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h6 class="text-[10px] tracking-widest uppercase text-[#9a957e]">{{ $isAllProjects ? 'Active Projects' : 'Active Tasks' }}</h6>
+                <div class="text-[#E8E4DC]"><i class="fas fa-rocket text-xl"></i></div>
+            </div>
+            <div class="text-4xl font-sans font-light text-[#1a1a18] mb-2">{{ $isAllProjects ? $totalProjects : $totalActiveTasks }}</div>
+            <div class="text-xs text-[#6b6860]"><i class="fas fa-info-circle text-[10px] mr-1"></i>{{ $isAllProjects ? 'Projects managed' : 'Tasks in progress' }}</div>
+        </div>
+
+        <div class="bg-white border border-[#E8E4DC] rounded p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h6 class="text-[10px] tracking-widest uppercase text-[#9a957e]">Overdue Tasks</h6>
+                <div class="text-red-200"><i class="fas fa-exclamation-triangle text-xl"></i></div>
+            </div>
+            <div class="text-4xl font-sans font-light {{ $totalOverdue > 0 ? 'text-red-600' : 'text-[#1a1a18]' }} mb-2">{{ $totalOverdue }}</div>
+            <div class="text-[10px] tracking-widest uppercase font-semibold {{ $totalOverdue > 0 ? 'text-red-600 bg-red-50 border border-red-200' : 'bg-[#FAFAF8] text-[#9a957e]' }} inline-block px-2 py-0.5 rounded-sm">
+                {{ $totalOverdue > 0 ? 'Alert' : 'Clear' }}
             </div>
         </div>
-        <div class="col-xl-3 col-md-6">
-            <div class="stats-card glass-card h-100 p-4 border-start-success">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <div class="stats-icon bg-success-gradient shadow-success">
-                        <i class="fas {{ $isAllProjects ? 'fa-project-diagram' : 'fa-tasks' }}"></i>
-                    </div>
-                    <span class="text-secondary small fw-bold">{{ $isAllProjects ? 'ACTIVE PROJECTS' : 'ACTIVE TASKS' }}</span>
-                </div>
-                <h2 class="display-6 fw-bold text-white mb-1">{{ $isAllProjects ? $totalProjects : $totalActiveTasks }}</h2>
-                <div class="small text-secondary"><i class="fas fa-info-circle me-1"></i>{{ $isAllProjects ? 'Projects managed' : 'Tasks in progress' }}</div>
+
+        <div class="bg-white border border-[#E8E4DC] rounded p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h6 class="text-[10px] tracking-widest uppercase text-[#9a957e]">Completion Rate</h6>
+                <div class="text-[#E8E4DC]"><i class="fas fa-check-double text-xl"></i></div>
             </div>
-        </div>
-        <div class="col-xl-3 col-md-6">
-            <div class="stats-card glass-card h-100 p-4 border-start-danger">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <div class="stats-icon bg-danger-gradient shadow-danger">
-                        <i class="fas fa-exclamation-triangle"></i>
-                    </div>
-                    <span class="text-secondary small fw-bold">OVERDUE TASKS</span>
-                </div>
-                <h2 class="display-6 fw-bold text-white mb-1 text-glow-danger">{{ $totalOverdue }}</h2>
-                <div class="small text-secondary text-truncate" title="{{ $activeProjectName }}"><i class="fas fa-hashtag me-1"></i>{{ $activeProjectName }}</div>
+            <div class="text-4xl font-sans font-light text-[#1a1a18] mb-2 flex items-baseline gap-1">
+                {{ $avgCompletionRate }}<span class="text-lg text-[#6b6860]">%</span>
             </div>
-        </div>
-        <div class="col-xl-3 col-md-6">
-            <div class="stats-card glass-card h-100 p-4 border-start-info">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <div class="stats-icon bg-info-gradient shadow-info">
-                        <i class="fas fa-check-double"></i>
-                    </div>
-                    <span class="text-secondary small fw-bold">COMPLETION RATE</span>
-                </div>
-                <div class="d-flex align-items-baseline mb-1">
-                    <h2 class="display-6 fw-bold text-white mb-0">{{ $avgCompletionRate }}</h2>
-                    <span class="text-info fs-4 ms-1">%</span>
-                </div>
-                <div class="mt-1 small text-secondary">
-                    <i class="fas fa-bullseye text-success me-1"></i> <span class="text-white">{{ $avgOnTimeRate }}%</span> on-time <br/>
-                    <i class="fas fa-hashtag me-1 mt-1"></i> <span class="text-truncate">{{ $activeProjectName }}</span>
-                </div>
-            </div>
+            <div class="text-xs text-[#6b6860]"><i class="fas fa-bullseye text-[10px] text-green-500 mr-1"></i> {{ $avgOnTimeRate }}% on-time metric</div>
         </div>
     </div>
 
     <!-- Member Workload Section -->
-    <div class="card glass-card border-0 mb-5 overflow-hidden shadow-lg">
-        <div class="card-header bg-transparent border-0 pt-4 px-4">
-            <div class="d-flex align-items-center">
-                <div class="bg-primary-gradient rounded p-2 me-3 shadow-sm">
-                    <i class="fas fa-briefcase text-white"></i>
-                </div>
-                <h5 class="mb-0 fw-bold text-white">Member Workload</h5>
-            </div>
+    <div class="mb-12">
+        <div class="flex justify-between items-end mb-4">
+            <h2 class="text-lg font-serif font-bold text-[#1a1a18]">Member Workload</h2>
+            <!-- <a href="#" class="text-xs text-blue-600 hover:underline">View All</a> -->
         </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-custom mb-0">
-                    <thead>
-                        <tr>
-                            <th class="ps-4">MEMBER</th>
-                            @if($isAllProjects)
-                            <th class="text-center">PROJECT</th>
-                            @endif
-                            <th class="text-center">TOTAL</th>
-                            <th class="text-center" title="On-time Completed">COMPLETED</th>
-                            <th class="text-center" title="Completed Late">LATE REC.</th>
-                            <th class="text-center">PROGRESS</th>
-                            <th class="text-center">AWAITING APPROVAL</th>
-                            <th class="text-center">PENDING</th>
-                            <th class="text-center">OVERDUE</th>
-                            <th class="pe-4" style="width: 200px;" title="Task selesai tepat waktu vs total task selesai">ON-TIME RATE</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($memberWorkload as $data)
-                            <tr>
-                                <td class="ps-4">
-                                    <div class="d-flex align-items-center">
-                                        <div class="avatar-sm me-3 bg-primary-soft text-primary shadow-sm fw-bold">
-                                            {{ strtoupper(substr($data['member']->name, 0, 1)) }}
-                                        </div>
-                                        <div>
-                                            <div class="fw-bold text-white">{{ $data['member']->name }}</div>
-                                            <div class="small text-secondary fw-medium">{{ $data['member']->email }}</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                @if($isAllProjects)
-                                <td class="text-center">
-                                    <span class="badge bg-secondary-soft text-white px-2 border border-secondary">{{ $data['project_name'] ?? '-' }}</span>
-                                </td>
-                                @endif
-                                <td class="text-center fw-semibold text-white">{{ $data['total'] }}</td>
-                                <td class="text-center">
-                                    <span class="badge bg-success-soft text-success px-2">{{ $data['completed_on_time'] }}</span>
-                                </td>
-                                <td class="text-center">
-                                    <span class="badge bg-dark-soft text-white px-2 {{ $data['completed_late'] > 0 ? 'border border-secondary' : '' }}">{{ $data['completed_late'] }}</span>
-                                </td>
-                                <td class="text-center"><span class="badge bg-primary-soft text-primary px-2">{{ $data['in_progress'] }}</span></td>
-                                <td class="text-center"><span class="badge bg-purple-soft text-purple px-2">{{ $data['review'] }}</span></td>
-                                <td class="text-center"><span class="badge bg-warning-soft text-warning px-2">{{ $data['pending'] }}</span></td>
-                                <td class="text-center"><span class="badge bg-danger-soft text-danger px-2 fw-bold {{ $data['overdue'] > 0 ? 'text-glow-danger' : '' }}">{{ $data['overdue'] }}</span></td>
-                                <td class="pe-4">
-                                    <div class="d-flex align-items-center">
-                                        <div class="progress flex-grow-1 me-2 shadow-sm" style="height: 6px; background-color: rgba(255,255,255,0.05);">
-                                            <div class="progress-bar bg-success-gradient" style="width: {{ $data['on_time_rate'] }}%"></div>
-                                        </div>
-                                        <span class="small fw-bold text-white">{{ $data['on_time_rate'] }}%</span>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="9" class="text-center py-5 text-secondary">Belum ada data member untuk filter ini.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+        
+        @php
+            // Grouping data in Blade level as instructed
+            $groupedWorkload = collect($memberWorkload)->groupBy('project_name');
+        @endphp
+
+        <div class="space-y-6">
+            @forelse ($groupedWorkload as $projectName => $workloads)
+            <div class="bg-white border border-[#E8E4DC] rounded p-6 shadow-sm">
+                <h3 class="text-xl font-serif font-bold text-[#1a1a18] mb-4">{{ $projectName ?: 'Unknown Project' }}</h3>
+                
+                <div class="border border-[#E8E4DC] rounded-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-[#FAFAF8] border-b border-[#E8E4DC]">
+                                    <th class="py-4 px-6 text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold">Member</th>
+                                    <th class="py-4 text-center text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold">Active Tasks</th>
+                                    <th class="py-4 text-center text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold" title="On-time">Completed</th>
+                                    <th class="py-4 text-center text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold text-red-500" title="Completed Late">Late</th>
+                                    <th class="py-4 text-center text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold">Review</th>
+                                    <th class="py-4 text-center text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold">Progress</th>
+                                    <th class="py-4 text-center text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold">Pending</th>
+                                    <th class="py-4 text-center text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold text-red-500">Overdue</th>
+                                    <th class="py-4 px-6 text-right text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold">On-time %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($workloads as $data)
+                                    <tr class="border-b border-[#E8E4DC] last:border-0 hover:bg-[#FAFAF8] transition">
+                                        <td class="py-3 px-6 shrink-0">
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-8 h-8 rounded-full bg-[#1a1a18] text-[#FAFAF8] border border-[#1a1a18] flex items-center justify-center text-xs font-bold shadow-sm">
+                                                    {{ strtoupper(substr($data['member']->name, 0, 1)) }}
+                                                </div>
+                                                <div>
+                                                    <div class="text-sm font-medium text-[#1a1a18]">{{ $data['member']->name }}</div>
+                                                    <div class="text-xs text-[#6b6860] hidden md:block">{{ $data['member']->email }}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-3 text-center text-sm font-semibold text-[#1a1a18]">{{ $data['active_tasks'] }}</td>
+                                        <td class="py-3 text-center">
+                                            <span class="text-xs {{ $data['completed_on_time'] > 0 ? 'bg-green-50 text-green-700 border-green-200' : 'bg-[#FAFAF8] text-[#9a957e] border-[#E8E4DC]' }} border px-2 py-0.5 rounded-sm">{{ $data['completed_on_time'] }}</span>
+                                        </td>
+                                        <td class="py-3 text-center">
+                                            <span class="text-xs {{ $data['completed_late'] > 0 ? 'bg-red-50 text-red-700 border-red-200' : 'bg-[#FAFAF8] text-[#9a957e] border-[#E8E4DC]' }} border px-2 py-0.5 rounded-sm">{{ $data['completed_late'] }}</span>
+                                        </td>
+                                        <td class="py-3 text-center text-sm text-[#6b6860]">{{ $data['pending'] }}</td>
+                                        <td class="py-3 text-center text-sm text-[#6b6860]">{{ $data['in_progress'] }}</td>
+                                        <td class="py-3 text-center text-sm text-[#6b6860]">{{ $data['review'] }}</td> 
+                                        <td class="py-3 text-center">
+                                            <span class="text-xs {{ $data['overdue'] > 0 ? 'bg-red-50 text-red-600 border-red-200 font-bold' : 'bg-[#FAFAF8] text-[#9a957e] border-[#E8E4DC]' }} border px-2 py-0.5 rounded-sm">{{ $data['overdue'] }}</span>
+                                        </td>
+                                        <td class="py-3 px-6 text-right">
+                                            @php
+                                                // Generate color based on on-time rate
+                                                $rateColor = 'bg-green-500';
+                                                if($data['on_time_rate'] < 50) $rateColor = 'bg-red-500';
+                                                elseif($data['on_time_rate'] < 80) $rateColor = 'bg-yellow-500';
+                                            @endphp
+                                            <div class="flex items-center justify-end gap-2">
+                                                <span class="text-xs font-semibold text-[#1a1a18] min-w-[32px] text-right">{{ $data['on_time_rate'] }}%</span>
+                                                <div class="w-12 h-1.5 bg-[#E8E4DC] rounded-full overflow-hidden">
+                                                    <div class="h-full {{ $rateColor }}" style="width: {{ $data['on_time_rate'] }}%"></div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
+            @empty
+            <div class="bg-[#FAFAF8] border border-[#E8E4DC] text-center p-8 text-[#6b6860] text-sm rounded-sm">
+                No member data available for this filter.
+            </div>
+            @endforelse
         </div>
     </div>
 
-    <!-- Project Health Section (Only Single Project or explicitly hidden if not needed) -->
+    <!-- Project Health Section (Only for All Projects overview) -->
     @if($isAllProjects)
-    <div class="card glass-card border-0 overflow-hidden shadow-lg">
-        <div class="card-header bg-transparent border-0 pt-4 px-4">
-            <div class="d-flex align-items-center">
-                <div class="bg-success-gradient rounded p-2 me-3 shadow-sm">
-                    <i class="fas fa-heartbeat text-white"></i>
-                </div>
-                <h5 class="mb-0 fw-bold text-white">Project Health Overview</h5>
-            </div>
+    <div>
+        <div class="flex justify-between items-end mb-4">
+            <h2 class="text-lg font-serif font-bold text-[#1a1a18]">Project Health</h2>
+            <button class="border border-[#c8c4b8] uppercase tracking-widest text-[10px] px-4 py-1.5 rounded-sm hover:bg-[#FAFAF8] transition text-[#1a1a18]">Detailed Report</button>
         </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-custom mb-0">
+        
+        <div class="bg-white border border-[#E8E4DC] rounded overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr>
-                            <th class="ps-4">PROJECT NAME</th>
-                            <th class="text-center">TOTAL TASKS</th>
-                            <th class="text-center">COMPLETED</th>
-                            <th class="text-center">LATE REC.</th>
-                            <th class="text-center">OVERDUE</th>
-                            <th class="text-center">DUE TODAY</th>
-                            <th class="text-center">DUE TOMORROW</th>
-                            <th class="text-center" style="width: 120px;">ON-TIME RATE</th>
-                            <th class="pe-4" style="width: 250px;">PROGRESS</th>
+                        <tr class="bg-[#FAFAF8] border-b border-[#E8E4DC]">
+                            <th class="py-4 px-6 text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold">Project Name</th>
+                            <th class="py-4 text-center text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold">Total Tasks</th>
+                            <th class="py-4 text-center text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold text-green-600">Completed</th>
+                            <th class="py-4 text-center text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold text-red-500">Overdue</th>
+                            <th class="py-4 text-center text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold">On-Time %</th>
+                            <th class="py-4 px-6 text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold min-w-[200px]">Progress</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($projectHealth as $data)
-                            <tr>
-                                <td class="ps-4">
-                                    <div class="fw-bold text-white mb-1">{{ $data['project']->nama }}</div>
-                                    <div class="text-secondary small text-truncate fw-medium" style="max-width: 250px;">{{ $data['project']->deskripsi ?? 'No internal description' }}</div>
+                            <tr class="border-b border-[#E8E4DC] last:border-0 hover:bg-[#FAFAF8] transition">
+                                <td class="py-4 px-6">
+                                    <div class="text-sm font-medium text-[#1a1a18]">{{ $data['project']->nama }}</div>
+                                    <div class="text-xs text-[#6b6860] max-w-[200px] truncate">{{ $data['project']->deskripsi ?? 'No description' }}</div>
                                 </td>
-                                <td class="text-center text-white fw-medium">{{ $data['total'] }}</td>
-                                <td class="text-center text-success fw-bold">{{ $data['completed'] - $data['completed_late'] }}</td>
-                                <td class="text-center text-secondary fw-bold">{{ $data['completed_late'] }}</td>
-                                <td class="text-center text-danger fw-bold">{{ $data['overdue'] }}</td>
-                                <td class="text-center text-warning fw-bold">{{ $data['due_today'] }}</td>
-                                <td class="text-center text-info fw-bold">{{ $data['due_tomorrow'] }}</td>
-                                <td class="text-center">
-                                    <span class="badge bg-success-soft text-success px-2">{{ $data['on_time_rate'] }}%</span>
+                                <td class="py-4 text-center text-sm text-[#1a1a18]">{{ $data['total'] }}</td>
+                                <td class="py-4 text-center text-sm font-semibold text-green-600">{{ $data['completed'] - $data['completed_late'] }}</td>
+                                <td class="py-4 text-center text-sm font-semibold {{ $data['overdue'] > 0 ? 'text-red-600' : 'text-[#6b6860]' }}">{{ $data['overdue'] }}</td>
+                                <td class="py-4 text-center">
+                                    <span class="text-xs border px-2 py-0.5 rounded-sm {{ $data['on_time_rate'] >= 80 ? 'bg-green-50 text-green-700 border-green-200' : ($data['on_time_rate'] >= 50 ? 'bg-yellow-50 text-yellow-700 border-yellow-200' : 'bg-red-50 text-red-700 border-red-200') }}">
+                                        {{ $data['on_time_rate'] }}%
+                                    </span>
                                 </td>
-                                <td class="pe-4">
-                                    <div class="d-flex flex-column">
-                                        <div class="d-flex justify-content-between mb-1">
-                                            <span class="small text-secondary fw-medium">{{ $data['progress'] < 50 ? 'Alert' : ($data['progress'] < 100 ? 'On Track' : 'Done') }}</span>
-                                            <span class="small fw-bold text-white">{{ $data['progress'] }}%</span>
+                                <td class="py-4 px-6">
+                                    <div class="flex flex-col gap-1">
+                                        <div class="flex justify-between items-center text-xs">
+                                            @php
+                                                $statusText = 'Done';
+                                                if($data['progress'] < 50) $statusText = 'At Risk';
+                                                elseif($data['progress'] < 100) $statusText = 'On Track';
+                                                
+                                                $barColor = 'bg-[#1a1a18]';
+                                                if($data['progress'] < 50) $barColor = 'bg-yellow-500';
+                                            @endphp
+                                            <span class="text-[#6b6860] font-medium">{{ $statusText }}</span>
+                                            <span class="font-semibold text-[#1a1a18]">{{ $data['progress'] }}%</span>
                                         </div>
-                                        <div class="progress shadow-sm" style="height: 8px;">
-                                            <div class="progress-bar {{ $data['progress'] < 40 ? 'bg-danger-gradient' : ($data['progress'] < 80 ? 'bg-primary-gradient' : 'bg-success-gradient') }}" style="width: {{ $data['progress'] }}%"></div>
+                                        <div class="w-full h-1.5 bg-[#E8E4DC] rounded-full overflow-hidden">
+                                            <div class="h-full {{ $barColor }}" style="width: {{ $data['progress'] }}%"></div>
                                         </div>
                                     </div>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="9" class="text-center py-5 text-secondary">Belum ada proyek yang aktif untuk filter ini.</td></tr>
+                            <tr><td colspan="6" class="py-8 text-center text-[#6b6860] text-sm">No active projects available for this filter.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -263,134 +238,4 @@
     </div>
     @endif
 </div>
-
 @endsection
-
-@push('styles')
-<style>
-    /* Premium Glass Design System */
-    :root {
-        --glass-bg: rgba(30, 41, 59, 0.7);
-        --glass-border: rgba(255, 255, 255, 0.08);
-        --accent-primary: #38bdf8;
-        --accent-success: #10b981;
-        --accent-danger: #f43f5e;
-        --accent-warning: #fbbf24;
-        --accent-info: #22d3ee;
-    }
-
-    body {
-        background-color: #0f172a; /* Deep Space Blue */
-        color: #e2e8f0;
-    }
-
-    .glass-card {
-        background: var(--glass-bg);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid var(--glass-border);
-        border-radius: 16px;
-    }
-
-    .bg-dark-soft {
-        background-color: rgba(15, 23, 42, 0.6);
-    }
-
-    /* Form Styles */
-    .form-select option {
-        background-color: #1e293b;
-        color: white;
-    }
-
-    /* Stats Cards Customization */
-    .stats-card {
-        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    .stats-card:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 15px 45px rgba(0, 0, 0, 0.5);
-        border-color: rgba(255, 255, 255, 0.15);
-    }
-    .border-start-primary { border-left: 5px solid var(--accent-primary) !important; }
-    .border-start-success { border-left: 5px solid var(--accent-success) !important; }
-    .border-start-danger { border-left: 5px solid var(--accent-danger) !important; }
-    .border-start-info { border-left: 5px solid var(--accent-info) !important; }
-
-    .stats-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.4rem;
-        color: white;
-    }
-
-    /* Gradients */
-    .bg-primary-gradient { background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%); }
-    .bg-success-gradient { background: linear-gradient(135deg, #059669 0%, #10b981 100%); }
-    .bg-danger-gradient { background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%); }
-    .bg-info-gradient { background: linear-gradient(135deg, #0891b2 0%, #22d3ee 100%); }
-
-    /* Shadow effects */
-    .shadow-primary { box-shadow: 0 4px 14px 0 rgba(14, 165, 233, 0.4); }
-    .shadow-success { box-shadow: 0 4px 14px 0 rgba(16, 185, 129, 0.4); }
-    .shadow-danger { box-shadow: 0 4px 14px 0 rgba(244, 63, 94, 0.4); }
-    .shadow-info { box-shadow: 0 4px 14px 0 rgba(34, 211, 238, 0.4); }
-
-    /* Badges Soft Soft */
-    .bg-primary-soft { background: rgba(56, 189, 248, 0.12); }
-    .bg-success-soft { background: rgba(16, 185, 129, 0.12); }
-    .bg-danger-soft { background: rgba(244, 63, 94, 0.12); }
-    .bg-warning-soft { background: rgba(251, 191, 36, 0.12); }
-    .bg-info-soft { background: rgba(34, 211, 238, 0.12); }
-
-    /* Table Customization */
-    .table-custom thead th {
-        background: rgba(255, 255, 255, 0.04);
-        color: #94a3b8;
-        font-size: 0.7rem;
-        font-weight: 800;
-        letter-spacing: 0.1em;
-        padding-top: 1.1rem;
-        padding-bottom: 1.1rem;
-        border: none;
-        text-transform: uppercase;
-    }
-    .table-custom tbody td {
-        padding: 1.25rem 0.75rem;
-        border-color: rgba(255, 255, 255, 0.04);
-        vertical-align: middle;
-        background: transparent;
-    }
-    .table-custom tbody tr {
-        transition: all 0.2s ease;
-    }
-    .table-custom tbody tr:hover {
-        background: rgba(255, 255, 255, 0.03);
-    }
-
-    /* Avatar */
-    .avatar-sm {
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.9rem;
-    }
-
-    /* Progress Customization */
-    .progress {
-        background-color: rgba(255, 255, 255, 0.08);
-        border-radius: 100px;
-        overflow: hidden;
-    }
-
-    .text-glow-danger {
-        text-shadow: 0 0 10px rgba(244, 63, 94, 0.5);
-    }
-</style>
-@endpush

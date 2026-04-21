@@ -79,7 +79,7 @@ class TaskPolicy
             // Only manager can approve to completed
             if ($newStatus === 'completed' && !$isManager) {
                 return \Illuminate\Auth\Access\Response::deny(
-                    "Hanya manager yang dapat menyelesaikan task. Ubah ke 'Awaiting Approval' agar manager dapat mereview."
+                    "Hanya manager yang dapat menyelesaikan task. Ubah ke 'Review' agar manager dapat mereview."
                 );
             }
 

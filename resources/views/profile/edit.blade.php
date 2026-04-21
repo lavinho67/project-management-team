@@ -1,30 +1,23 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container pb-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card mb-4 shadow-sm border-0" style="background: transparent;">
-                <h4 class="mb-4 fw-bold">User Protocol Profile</h4>
-                
-                <div class="card mb-4 shadow-sm" style="border-color: var(--border-dim) !important;">
-                    <div class="card-body p-4">
-                        @include('profile.partials.update-profile-information-form')
-                    </div>
-                </div>
+<div class="max-w-4xl mx-auto mb-10">
+    <div class="mb-6">
+        <h4 class="text-xl font-serif font-bold text-[#1a1a18] mb-1">User Protocol Profile</h4>
+        <p class="text-[#6b6860] text-sm">Manage your account settings and preferences.</p>
+    </div>
+    
+    <div class="space-y-6">
+        <div class="bg-white border border-[#E8E4DC] rounded-sm p-6 shadow-sm">
+            @include('profile.partials.update-profile-information-form')
+        </div>
 
-                <div class="card mb-4 shadow-sm" style="border-color: var(--border-dim) !important;">
-                    <div class="card-body p-4">
-                        @include('profile.partials.update-password-form')
-                    </div>
-                </div>
+        <div class="bg-white border border-[#E8E4DC] rounded-sm p-6 shadow-sm">
+            @include('profile.partials.update-password-form')
+        </div>
 
-                <div class="card mb-4 shadow-sm border-danger" style="background-color: rgba(248, 113, 113, 0.05) !important;">
-                    <div class="card-body p-4">
-                        @include('profile.partials.delete-user-form')
-                    </div>
-                </div>
-            </div>
+        <div class="bg-[#FAFAF8] border border-[#E8E4DC] rounded-sm p-6 shadow-sm">
+            @include('profile.partials.delete-user-form')
         </div>
     </div>
 </div>
