@@ -48,7 +48,7 @@
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="w-full md:w-auto border border-red-200 text-red-600 bg-red-50 text-[10px] uppercase tracking-widest font-bold px-6 py-3 rounded-sm hover:-translate-y-0.5 transition-transform" onclick="confirmDelete(event, 'Seluruh data proyek dan tugas di dalamnya akan dihapus secara permanen!')">
-                            <i class="fas fa-trash-alt mr-2"></i> Terminate Project
+                            <i class="fas fa-trash-alt mr-2"></i> Delete Project
                         </button>
                     </form>
                 @else
