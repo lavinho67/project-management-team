@@ -41,29 +41,29 @@
                 </div>
 
                 <div class="mb-6">
-                    <label class="block text-[10px] uppercase tracking-widest text-[#9a957e] font-bold mb-2">Email Designation</label>
-                    <input type="email" name="email" class="w-full bg-[#FAFAF8] border border-[#E8E4DC] text-sm text-[#1a1a18] px-4 py-3 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] transition @error('email') border-red-500 @enderror" value="{{ old('email') }}" placeholder="operative@system.net" required>
+                    <label class="block text-[10px] uppercase tracking-widest text-[#9a957e] font-bold mb-2">Email</label>
+                    <input type="email" name="email" class="w-full bg-[#FAFAF8] border border-[#E8E4DC] text-sm text-[#1a1a18] px-4 py-3 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] transition @error('email') border-red-500 @enderror" value="{{ old('email') }}" placeholder="example@mail.com" required>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
                     <div>
-                        <label class="block text-[10px] uppercase tracking-widest text-[#9a957e] font-bold mb-2">Access Key</label>
+                        <label class="block text-[10px] uppercase tracking-widest text-[#9a957e] font-bold mb-2">Password</label>
                         <input type="password" name="password" class="w-full bg-[#FAFAF8] border border-[#E8E4DC] text-sm text-[#1a1a18] px-4 py-3 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] transition @error('password') border-red-500 @enderror" placeholder="••••••••" required autocomplete="new-password">
                     </div>
                     <div>
-                        <label class="block text-[10px] uppercase tracking-widest text-[#9a957e] font-bold mb-2">Verify Key</label>
+                        <label class="block text-[10px] uppercase tracking-widest text-[#9a957e] font-bold mb-2">Verify Password</label>
                         <input type="password" name="password_confirmation" class="w-full bg-[#FAFAF8] border border-[#E8E4DC] text-sm text-[#1a1a18] px-4 py-3 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] transition" placeholder="••••••••" required autocomplete="new-password">
                     </div>
                 </div>
 
                 <button type="submit" class="w-full bg-[#1a1a18] text-[#FAFAF8] text-[10px] uppercase tracking-widest font-bold px-4 py-3.5 rounded-sm shadow-sm hover:-translate-y-0.5 transition-transform flex items-center justify-center gap-2">
-                    <i class="fas fa-file-signature"></i> Submit Application
+                    <i class="fas fa-file-signature"></i> Register
                 </button>
             </form>
         </div>
 
         <div class="text-center mt-8">
-            <p class="text-xs text-[#6b6860]">Already hold clearance? <a href="{{ route('login') }}" class="font-bold text-[#1a1a18] hover:underline border-b border-[#1a1a18] pb-0.5">Initialize Session</a></p>
+            <p class="text-xs text-[#6b6860]">Already have account? <a href="{{ route('login') }}" class="font-bold text-[#1a1a18] hover:underline border-b border-[#1a1a18] pb-0.5">Login</a></p>
         </div>
     </div>
 </body>

@@ -30,7 +30,7 @@
                 </div>
 
                 <div class="mb-6">
-                    <label class="block text-[10px] uppercase tracking-widest text-[#9a957e] font-bold mb-2">Specifications</label>
+                    <label class="block text-[10px] uppercase tracking-widest text-[#9a957e] font-bold mb-2">Description</label>
                     <textarea name="deskripsi" rows="4" class="w-full bg-white border border-[#E8E4DC] text-sm text-[#1a1a18] px-4 py-2.5 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] transition resize-y @error('deskripsi') border-red-500 @enderror" placeholder="Task parameters and execution details...">{{ old('deskripsi') }}</textarea>
                     @error('deskripsi')
                         <p class="text-xs text-red-500 mt-1">{{ $message }}</p>

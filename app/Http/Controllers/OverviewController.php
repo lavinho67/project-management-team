@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Carbon\Carbon;
 use App\Services\TaskDeadlineService;
 
-class MonitoringController extends Controller
+class OverviewController extends Controller
 {
     public function __construct()
     {
@@ -26,7 +26,7 @@ class MonitoringController extends Controller
         $isManager = $user->hasRole('admin') || $user->isManagerOfAnyProject();
         
         if (!$isManager) {
-            abort(403, 'Only managers and admins can access monitoring.');
+            abort(403, 'Only managers and admins can access overview.');
         }
         
         $today = Carbon::today();
@@ -66,8 +66,8 @@ class MonitoringController extends Controller
             $q->whereIn('projects.id', $projectIdsForQuery);
         })->get();
         
-        // Caching monitoring data (10 menit) bedasarkan user dan filter
-        $cacheKey = "monitoring_data_user_{$user->id}_project_{$selectedProjectId}";
+        // Caching overview data (10 menit) bedasarkan user dan filter
+        $cacheKey = "overview_data_user_{$user->id}_project_{$selectedProjectId}";
         
         $dashboardData = Cache::remember($cacheKey, now()->addMinutes(10), function() use ($projectIdsForQuery, $members, $displayProjects, $isAllProjects) {
             $deadlineService = app(TaskDeadlineService::class);
@@ -128,7 +128,7 @@ class MonitoringController extends Controller
         $avgOnTimeRate = count($projectHealth) > 0 
             ? round(collect($projectHealth)->avg('on_time_rate')) : 0;
         
-        return view('monitoring.index', compact(
+        return view('overview.index', compact(
             'memberWorkload',
             'projectHealth',
             'totalMembers',

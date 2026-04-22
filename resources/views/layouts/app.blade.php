@@ -91,8 +91,8 @@
             </a>
 
             @if(Auth::user()->hasRole('admin') || Auth::user()->isManagerOfAnyProject())
-            <a href="{{ route('monitoring.index') }}" class="flex items-center px-4 py-2.5 rounded-sm {{ request()->routeIs('monitoring.index') ? 'bg-[#1a1a18] text-[#FAFAF8] bg-opacity-5 font-semibold text-blue-600' : 'text-[#6b6860] hover:bg-[#E8E4DC] hover:bg-opacity-30' }}">
-                <i class="fas fa-chart-line w-5 text-center mr-3"></i> <span class="text-sm">Monitoring</span>
+            <a href="{{ route('overview.index') }}" class="flex items-center px-4 py-2.5 rounded-sm {{ request()->routeIs('overview.index') ? 'bg-[#1a1a18] text-[#FAFAF8] bg-opacity-5 font-semibold text-blue-600' : 'text-[#6b6860] hover:bg-[#E8E4DC] hover:bg-opacity-30' }}">
+                <i class="fas fa-chart-line w-5 text-center mr-3"></i> <span class="text-sm">Overview</span>
             </a>
             @endif
 

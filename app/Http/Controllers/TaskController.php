@@ -151,7 +151,7 @@ class TaskController extends Controller
             ]);
         }
         
-        $this->clearMonitoringCache($task);
+        $this->clearOverviewCache($task);
 
         return redirect()->route('tasks.show', $task)
             ->with('success', 'Task berhasil di update!');
@@ -204,7 +204,7 @@ class TaskController extends Controller
             'keterangan' => $request->keterangan
         ]);
 
-        $this->clearMonitoringCache($task);
+        $this->clearOverviewCache($task);
 
         foreach ($task->assignees as $assignee) {
             event(new TaskUpdated($task, $assignee->id, 'Task status updated'));
@@ -349,7 +349,7 @@ class TaskController extends Controller
         return null; // Allowed
     }
 
-    private function clearMonitoringCache(Task $task)
+    private function clearOverviewCache(Task $task)
     {
         $project = $task->project;
         $managers = $project->members()->wherePivot('role', 'manager')->get();
@@ -357,8 +357,8 @@ class TaskController extends Controller
 
         $usersToClear = $managers->merge($admins);
         foreach ($usersToClear as $user) {
-            \Illuminate\Support\Facades\Cache::forget("monitoring_data_user_{$user->id}_project_{$project->id}");
-            \Illuminate\Support\Facades\Cache::forget("monitoring_data_user_{$user->id}_project_all");
+            \Illuminate\Support\Facades\Cache::forget("overview_data_user_{$user->id}_project_{$project->id}");
+            \Illuminate\Support\Facades\Cache::forget("overview_data_user_{$user->id}_project_all");
         }
     }
 }

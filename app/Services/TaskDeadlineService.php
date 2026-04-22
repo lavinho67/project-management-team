@@ -109,6 +109,7 @@ class TaskDeadlineService
         return [
             'project' => $project,
             'total' => $total,
+            'active_tasks' => $total - $completedCount,
             'completed' => $completedCount,
             'completed_late' => $completedLate,
             'overdue' => $overdue,

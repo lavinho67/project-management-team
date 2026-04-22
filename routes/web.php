@@ -6,7 +6,7 @@ use App\Http\Controllers\TaskController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ChartController;
 use App\Http\Controllers\CalendarController;
-use App\Http\Controllers\MonitoringController;
+use App\Http\Controllers\OverviewController;
 use App\Http\Controllers\SearchController;
 use Illuminate\Contracts\Queue\Monitor;
 use Illuminate\Support\Facades\Route;
@@ -89,9 +89,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/deadline-reminders', [\App\Http\Controllers\ReminderController::class, 'getDeadlineReminders'])->name('api.deadline.reminders');
     Route::post('/api/deadline-reminders/mark-notified', [\App\Http\Controllers\ReminderController::class, 'markNotified'])->name('api.deadline.reminders.notified');
 
-    //monitoring
-    Route::get('/monitoring', [MonitoringController::class, 'index'])
-        ->name('monitoring.index')
+    //overview
+    Route::get('/overview', [OverviewController::class, 'index'])
+        ->name('overview.index')
         ->middleware('auth');
 });
 

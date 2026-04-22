@@ -9,9 +9,9 @@
             <p class="text-[#6b6860] font-light text-sm">Designation within <span class="font-bold border-b border-[#E8E4DC] pb-0.5">{{ $task->project->nama }}</span></p>
         </div>
         <div class="flex items-center gap-3">
-            <a href="{{ route('projects.show', $task->project) }}" class="border border-[#c8c4b8] uppercase tracking-widest text-[10px] px-6 py-2.5 rounded-sm text-[#1a1a18] hover:bg-[#FAFAF8] transition shadow-sm">Project Hub</a>
+            <a href="{{ route('projects.show', $task->project) }}" class="border border-[#c8c4b8] uppercase tracking-widest text-[10px] px-6 py-2.5 rounded-sm text-[#1a1a18] hover:bg-[#FAFAF8] transition shadow-sm">Back to Project</a>
             @if ($canEdit)
-                <a href="{{ route('tasks.edit', $task) }}" class="bg-[#FAFAF8] border border-[#E8E4DC] text-[#1a1a18] text-[10px] uppercase tracking-widest px-6 py-2.5 rounded-sm shadow-sm hover:-translate-y-0.5 transition-transform font-bold"><i class="fas fa-sliders-h mr-2"></i> Configure</a>
+                <a href="{{ route('tasks.edit', $task) }}" class="bg-[#FAFAF8] border border-[#E8E4DC] text-[#1a1a18] text-[10px] uppercase tracking-widest px-6 py-2.5 rounded-sm shadow-sm hover:-translate-y-0.5 transition-transform font-bold"><i class="fas fa-sliders-h mr-2"></i> Edit</a>
             @endif
         </div>
     </div>
@@ -121,7 +121,7 @@
             <!-- Checklist / Subtasks -->
             <div class="bg-white border border-[#E8E4DC] rounded-sm p-6 shadow-sm">
                 <div class="flex justify-between items-center border-b border-[#E8E4DC] pb-2 mb-4">
-                    <h3 class="text-[10px] uppercase tracking-widest text-[#9a957e] font-bold">Protocol Checklist</h3>
+                    <h3 class="text-[10px] uppercase tracking-widest text-[#9a957e] font-bold">Subtask</h3>
                     @if ($canEdit)
                         <button class="text-[10px] text-[#1a1a18] font-bold uppercase tracking-widest hover:underline" onclick="document.getElementById('addSubtaskPanel').classList.toggle('hidden')">
                             <i class="fas fa-plus"></i> Add Node
@@ -175,8 +175,8 @@
 
             <!-- Attachments -->
             <div class="bg-white border border-[#E8E4DC] rounded-sm p-6 shadow-sm">
-                <div class="flex justify-between items-center border-b border-[#E8E4DC] pb-2 mb-4">
-                    <h3 class="text-[10px] uppercase tracking-widest text-[#9a957e] font-bold">Enclosed Media</h3>
+                <div class="flex justify-between items-center border-b border-[#E8E4DC] pb-2 mb-4">     
+                    <h3 class="text-[10px] uppercase tracking-widest text-[#9a957e] font-bold">Upload Files</h3>
                     @if ($canEdit)
                         <button class="text-[10px] text-[#1a1a18] font-bold uppercase tracking-widest hover:underline" onclick="document.getElementById('uploadModal').classList.remove('hidden')">
                             <i class="fas fa-plus"></i> Upload
@@ -213,7 +213,7 @@
 
             <!-- Communication Log -->
             <div class="bg-white border border-[#E8E4DC] rounded-sm p-6 shadow-sm mb-10">
-                <h3 class="text-[10px] uppercase tracking-widest text-[#9a957e] mb-4 font-bold border-b border-[#E8E4DC] pb-2">Communication Log</h3>
+                <h3 class="text-[10px] uppercase tracking-widest text-[#9a957e] mb-4 font-bold border-b border-[#E8E4DC] pb-2">Commentar</h3>
                 
                 <div class="space-y-4 mb-6 max-h-[400px] overflow-y-auto pr-2">
                     @forelse ($task->comments as $comment)
@@ -233,7 +233,7 @@
                     @csrf
                     <div class="flex gap-2">
                         <input type="text" name="komentar" class="flex-1 bg-white border border-[#E8E4DC] text-sm px-4 py-2 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18]" placeholder="Transmit message..." required>
-                        <button type="submit" class="bg-[#1a1a18] text-[#FAFAF8] px-6 py-2 rounded-sm text-[10px] font-bold uppercase tracking-widest hover:-translate-y-0.5 transition-transform">Transmit</button>
+                        <button type="submit" class="bg-[#1a1a18] text-[#FAFAF8] px-6 py-2 rounded-sm text-[10px] font-bold uppercase tracking-widest hover:-translate-y-0.5 transition-transform">Upload</button>
                     </div>
                 </form>
             </div>
@@ -374,7 +374,7 @@
             </div>
             <div class="bg-white px-6 py-4 border-t border-[#E8E4DC] flex justify-end gap-3">
                 <button type="button" class="border border-[#E8E4DC] bg-[#FAFAF8] text-[#1a1a18] px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-widest hover:bg-white transition" onclick="document.getElementById('uploadModal').classList.add('hidden')">Cancel</button>
-                <button type="submit" class="bg-[#1a1a18] text-[#FAFAF8] px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-widest shadow hover:-translate-y-0.5 transition-transform">Transmit</button>
+                <button type="submit" class="bg-[#1a1a18] text-[#FAFAF8] px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-widest shadow hover:-translate-y-0.5 transition-transform">Upload</button>
             </div>
         </form>
     </div>

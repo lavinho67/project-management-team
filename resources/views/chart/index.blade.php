@@ -26,7 +26,7 @@
                 <select id="chartType" class="appearance-none bg-white border border-[#E8E4DC] text-sm text-[#1a1a18] pl-4 pr-10 py-2 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] cursor-pointer shadow-sm">
                     <option value="status">Task Status</option>
                     <option value="priority">Task Priority</option>
-                    <option value="trend">Completion Velocity</option>
+                    <option value="trend">Task Completion</option>
                 </select>
                 <i class="fas fa-chevron-down absolute right-3 top-3 text-[10px] text-[#9a957e] pointer-events-none"></i>
             </div>

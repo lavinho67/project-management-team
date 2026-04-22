@@ -28,8 +28,8 @@
                     </x-nav-link>
 
                     @if(auth()->user()->hasRole('admin') || auth()->user()->projects()->wherePivot('role', 'manager')->exists())
-                    <x-nav-link :href="route('monitoring.index')" :active="request()->routeIs('monitoring.index')">
-                        {{ __('Monitoring') }}
+                    <x-nav-link :href="route('overview.index')" :active="request()->routeIs('overview.index')">
+                        {{ __('Overview') }}
                     </x-nav-link>
                     @endif
                 </div>

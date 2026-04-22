@@ -5,13 +5,13 @@
     <!-- Header Level -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
-            <h1 class="text-3xl font-serif font-bold text-[#1a1a18] mb-2">System Monitoring</h1>
+            <h1 class="text-3xl font-serif font-bold text-[#1a1a18] mb-2">Overview</h1>
             <!-- <p class="text-[#6b6860] font-light text-sm">Real-time overview of platform health and active workloads.</p> -->
         </div>
         
         <!-- Filter Form replaces the dummy Export button from design -->
         @if(!$isSingleProjectUser)
-        <form method="GET" action="{{ route('monitoring.index') }}" class="flex items-center gap-3">
+        <form method="GET" action="{{ route('overview.index') }}" class="flex items-center gap-3">
             <div class="relative">
                 <i class="fas fa-filter absolute left-3 top-1/2 transform -translate-y-1/2 text-[#9a957e] text-xs pointer-events-none"></i>
                 <select name="project_id" class="appearance-none bg-white border border-[#E8E4DC] rounded-sm pl-8 pr-8 py-2 text-xs text-[#1a1a18] focus:outline-none focus:ring-1 focus:ring-[#1a1a18] cursor-pointer shadow-sm w-full md:w-64" onchange="this.form.submit()">
@@ -27,7 +27,7 @@
                 <i class="fas fa-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-[#9a957e] text-[10px] pointer-events-none"></i>
             </div>
             @if(!$isAllProjects)
-                <a href="{{ route('monitoring.index') }}" class="text-[10px] uppercase tracking-widest text-red-600 hover:-translate-y-0.5 transition" title="Clear Filter">
+                <a href="{{ route('overview.index') }}" class="text-[10px] uppercase tracking-widest text-red-600 hover:-translate-y-0.5 transition" title="Clear Filter">
                     <i class="fas fa-times"></i> Clear
                 </a>
             @endif
@@ -188,6 +188,7 @@
                             <th class="py-4 px-6 text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold">Project Name</th>
                             <th class="py-4 text-center text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold">Total Tasks</th>
                             <th class="py-4 text-center text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold text-green-600">Completed</th>
+                            <th class="py-4 text-center text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold text-blue-600">Active Tasks</th>
                             <th class="py-4 text-center text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold text-red-500">Overdue</th>
                             <th class="py-4 text-center text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold">On-Time %</th>
                             <th class="py-4 px-6 text-[10px] uppercase tracking-widest text-[#9a957e] font-semibold min-w-[200px]">Progress</th>
@@ -201,7 +202,8 @@
                                     <div class="text-xs text-[#6b6860] max-w-[200px] truncate">{{ $data['project']->deskripsi ?? 'No description' }}</div>
                                 </td>
                                 <td class="py-4 text-center text-sm text-[#1a1a18]">{{ $data['total'] }}</td>
-                                <td class="py-4 text-center text-sm font-semibold text-green-600">{{ $data['completed'] - $data['completed_late'] }}</td>
+                                <td class="py-4 text-center text-sm font-semibold text-green-600">{{ $data['completed'] }}</td>
+                                <td class="py-4 text-center text-sm font-semibold text-blue-600">{{ $data['active_tasks'] }}</td>
                                 <td class="py-4 text-center text-sm font-semibold {{ $data['overdue'] > 0 ? 'text-red-600' : 'text-[#6b6860]' }}">{{ $data['overdue'] }}</td>
                                 <td class="py-4 text-center">
                                     <span class="text-xs border px-2 py-0.5 rounded-sm {{ $data['on_time_rate'] >= 80 ? 'bg-green-50 text-green-700 border-green-200' : ($data['on_time_rate'] >= 50 ? 'bg-yellow-50 text-yellow-700 border-yellow-200' : 'bg-red-50 text-red-700 border-red-200') }}">
@@ -229,7 +231,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="py-8 text-center text-[#6b6860] text-sm">No active projects available for this filter.</td></tr>
+                            <tr><td colspan="7" class="py-8 text-center text-[#6b6860] text-sm">No active projects available for this filter.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

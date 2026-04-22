@@ -35,34 +35,34 @@
             <form method="POST" action="{{ route('login') }}">
                 @csrf
                 <div class="mb-6">
-                    <label class="block text-[10px] uppercase tracking-widest text-[#9a957e] font-bold mb-2">Email Designation</label>
-                    <input type="email" name="email" class="w-full bg-[#FAFAF8] border border-[#E8E4DC] text-sm text-[#1a1a18] px-4 py-3 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] transition @error('email') border-red-500 @enderror" value="{{ old('email') }}" placeholder="operative@system.net" required autofocus>
+                    <label class="block text-[10px] uppercase tracking-widest text-[#9a957e] font-bold mb-2">Email</label>
+                    <input type="email" name="email" class="w-full bg-[#FAFAF8] border border-[#E8E4DC] text-sm text-[#1a1a18] px-4 py-3 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] transition @error('email') border-red-500 @enderror" value="{{ old('email') }}" placeholder="example@mail.com" required autofocus>
                 </div>
 
                 <div class="mb-6">
-                    <label class="block text-[10px] uppercase tracking-widest text-[#9a957e] font-bold mb-2">Access Key</label>
+                    <label class="block text-[10px] uppercase tracking-widest text-[#9a957e] font-bold mb-2">Password</label>
                     <input type="password" name="password" class="w-full bg-[#FAFAF8] border border-[#E8E4DC] text-sm text-[#1a1a18] px-4 py-3 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] transition" placeholder="••••••••" required autocomplete="current-password">
                 </div>
 
                 <div class="flex items-center justify-between mb-8">
                     <label class="flex items-center gap-2 cursor-pointer group">
                         <input type="checkbox" name="remember" id="remember_me" class="w-4 h-4 rounded-sm border-[#E8E4DC] text-[#1a1a18] focus:ring-[#1a1a18]">
-                        <span class="text-xs text-[#6b6860] group-hover:text-[#1a1a18] transition">Maintain Session</span>
+                        <span class="text-xs text-[#6b6860] group-hover:text-[#1a1a18] transition">Remember Me</span>
                     </label>
 
                     @if (Route::has('password.request'))
-                        <a href="{{ route('password.request') }}" class="text-[10px] uppercase tracking-widest font-bold text-[#9a957e] hover:text-[#1a1a18] transition border-b border-transparent hover:border-[#1a1a18] pb-0.5">Key Recovery</a>
+                        <a href="{{ route('password.request') }}" class="text-[10px] uppercase tracking-widest font-bold text-[#9a957e] hover:text-[#1a1a18] transition border-b border-transparent hover:border-[#1a1a18] pb-0.5">Forgot Password</a>
                     @endif
                 </div>
 
                 <button type="submit" class="w-full bg-[#1a1a18] text-[#FAFAF8] text-[10px] uppercase tracking-widest font-bold px-4 py-3.5 rounded-sm shadow-sm hover:-translate-y-0.5 transition-transform flex items-center justify-center gap-2">
-                    <i class="fas fa-terminal"></i> Initialize
+                    <i class="fas fa-terminal"></i> Login
                 </button>
             </form>
         </div>
 
         <div class="text-center mt-8">
-            <p class="text-xs text-[#6b6860]">Request clearance? <a href="{{ route('register') }}" class="font-bold text-[#1a1a18] hover:underline border-b border-[#1a1a18] pb-0.5">Apply here</a></p>
+            <p class="text-xs text-[#6b6860]">Don't have account? <a href="{{ route('register') }}" class="font-bold text-[#1a1a18] hover:underline border-b border-[#1a1a18] pb-0.5">Register</a></p>
         </div>
     </div>
 </body>
