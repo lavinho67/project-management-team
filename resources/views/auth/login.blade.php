@@ -3,34 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login pew</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
+    <title>System Acces</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-main);
-            height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-primary);
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #FAFAF8; }
+        h1, h2, h3, .font-serif { font-family: 'Inter', sans-serif; letter-spacing: -0.025em; }
     </style>
 </head>
-<body>
-    <div class="login-card">
-        <div class="login-header text-center mb-5">
-            <h2 class="fw-bold mb-2">System Access</h2>
-            <p class="text-secondary small">Authenticate to continue</p>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-md w-full">
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-serif font-bold text-[#1a1a18] mb-2 tracking-tight">System Access</h1>
+            <!-- <p class="text-[#6b6860] font-light text-sm">Provide credentials to initialize session</p> -->
         </div>
 
         @if ($errors->any())
-            <div class="alert alert-danger">
-                <ul class="mb-0">
+            <div class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-sm mb-6 shadow-sm">
+                <ul class="list-disc list-inside text-xs">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -38,33 +30,39 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('login') }}">
-            @csrf
-            <div class="mb-3">
-                <label class="form-label font-semibold">Email Address</label>
-                <input type="email" name="email" class="form-control form-control-premium" value="{{ old('email') }}" placeholder="name@company.com" required autofocus>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label font-semibold">Password</label>
-                <input type="password" name="password" class="form-control form-control-premium" placeholder="••••••••" required autocomplete="off">
-            </div>
-
-            <div class="mb-3 d-flex justify-content-between align-items-center">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="remember" id="remember_me">
-                    <label class="form-check-label text-sm" for="remember_me">Remember me</label>
+        <!-- Card -->
+        <div class="bg-white border border-[#E8E4DC] rounded-sm p-8 shadow-sm">
+            <form method="POST" action="{{ route('login') }}">
+                @csrf
+                <div class="mb-6">
+                    <label class="block text-[10px] uppercase tracking-widest text-[#9a957e] font-bold mb-2">Email</label>
+                    <input type="email" name="email" class="w-full bg-[#FAFAF8] border border-[#E8E4DC] text-sm text-[#1a1a18] px-4 py-3 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] transition @error('email') border-red-500 @enderror" value="{{ old('email') }}" placeholder="example@mail.com" required autofocus>
                 </div>
-                @if (Route::has('password.request'))
-                    <a href="{{ route('password.request') }}" class="text-sm text-decoration-none">Forgot password?</a>
-                @endif
-            </div>
 
-            <button type="submit" class="btn btn-premium mt-2">Sign In</button>
-        </form>
+                <div class="mb-6">
+                    <label class="block text-[10px] uppercase tracking-widest text-[#9a957e] font-bold mb-2">Password</label>
+                    <input type="password" name="password" class="w-full bg-[#FAFAF8] border border-[#E8E4DC] text-sm text-[#1a1a18] px-4 py-3 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] transition" placeholder="••••••••" required autocomplete="current-password">
+                </div>
 
-        <div class="mt-4 text-center">
-            <p class="text-muted">Don't have an account? <a href="{{ route('register') }}" class="text-decoration-none">Register</a></p>
+                <div class="flex items-center justify-between mb-8">
+                    <label class="flex items-center gap-2 cursor-pointer group">
+                        <input type="checkbox" name="remember" id="remember_me" class="w-4 h-4 rounded-sm border-[#E8E4DC] text-[#1a1a18] focus:ring-[#1a1a18]">
+                        <span class="text-xs text-[#6b6860] group-hover:text-[#1a1a18] transition">Remember Me</span>
+                    </label>
+
+                    @if (Route::has('password.request'))
+                        <a href="{{ route('password.request') }}" class="text-[10px] uppercase tracking-widest font-bold text-[#9a957e] hover:text-[#1a1a18] transition border-b border-transparent hover:border-[#1a1a18] pb-0.5">Forgot Password</a>
+                    @endif
+                </div>
+
+                <button type="submit" class="w-full bg-[#1a1a18] text-[#FAFAF8] text-[10px] uppercase tracking-widest font-bold px-4 py-3.5 rounded-sm shadow-sm hover:-translate-y-0.5 transition-transform flex items-center justify-center gap-2">
+                    <i class="fas fa-terminal"></i> Login
+                </button>
+            </form>
+        </div>
+
+        <div class="text-center mt-8">
+            <p class="text-xs text-[#6b6860]">Don't have account? <a href="{{ route('register') }}" class="font-bold text-[#1a1a18] hover:underline border-b border-[#1a1a18] pb-0.5">Register</a></p>
         </div>
     </div>
 </body>

@@ -66,7 +66,7 @@ class ProjectPolicy
      */
     public function delete(User $user, Project $project): bool
     {
-        return $project->created_by === $user_id;
+        return $project->created_by === $user->id;
     }
 
     /**

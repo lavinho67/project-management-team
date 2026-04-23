@@ -48,11 +48,12 @@ class InvitationController extends Controller
         // 4. Buat notifikasi undangan langsung ke user
         Notification::create([
             'user_id' => $invitedUser->id,
-            'form_user_id' => Auth::id(),
+            'from_user_id' => Auth::id(),
             'project_id' => $project->id,
             'type' => 'invitation',
             'title' => 'Undangan Bergabung ke Project',
             'message' => Auth::user()->name . ' mengundang Anda bergabung ke project "' . $project->nama . '" sebagai ' . $request->role,
+            'action_url' => route('notifications.index'),
             'data' => [
                 'role' => $request->role,
                 'sender_name' => Auth::user()->name,
