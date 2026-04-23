@@ -98,7 +98,7 @@
         <div class="space-y-6">
             @forelse ($groupedWorkload as $projectName => $workloads)
             <div class="bg-white border border-[#E8E4DC] rounded p-6 shadow-sm">
-                <h3 class="text-xl font-serif font-bold text-[#1a1a18] mb-4">{{ $projectName ?: 'Unknown Project' }}</h3>
+                <h3 class="text-xl font-serif font-bold text-[#1a1a18] mb-4">{{ $projectName ?: 'Your Project' }}</h3>
                 
                 <div class="border border-[#E8E4DC] rounded-sm overflow-hidden">
                     <div class="overflow-x-auto">

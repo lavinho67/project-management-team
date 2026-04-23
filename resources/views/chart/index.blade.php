@@ -14,7 +14,7 @@
             </span>
 
             <div class="relative">
-                <label class="absolute -top-4 left-0 text-[9px] font-bold uppercase tracking-widest text-[#9a957e]">Context</label>
+                <label class="absolute -top-4 left-0 text-[9px] font-bold uppercase tracking-widest text-[#9a957e]">Project</label>
                 <select id="projectFilter" class="appearance-none bg-white border border-[#E8E4DC] text-sm text-[#1a1a18] pl-4 pr-10 py-2 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] cursor-pointer shadow-sm">
                     <!-- Loaded dynamically -->
                 </select>
@@ -22,7 +22,7 @@
             </div>
             
             <div class="relative">
-                <label class="absolute -top-4 left-0 text-[9px] font-bold uppercase tracking-widest text-[#9a957e]">Metric</label>
+                <label class="absolute -top-4 left-0 text-[9px] font-bold uppercase tracking-widest text-[#9a957e]">Stats</label>
                 <select id="chartType" class="appearance-none bg-white border border-[#E8E4DC] text-sm text-[#1a1a18] pl-4 pr-10 py-2 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] cursor-pointer shadow-sm">
                     <option value="status">Task Status</option>
                     <option value="priority">Task Priority</option>
@@ -32,10 +32,10 @@
             </div>
 
             <div class="relative" id="priorityGroupByContainer" style="display: none;">
-                <label class="absolute -top-4 left-0 text-[9px] font-bold uppercase tracking-widest text-[#9a957e]">Segmentation</label>
+                <label class="absolute -top-4 left-0 text-[9px] font-bold uppercase tracking-widest text-[#9a957e]">Category</label>
                 <select id="priorityGroupBy" class="appearance-none bg-white border border-[#E8E4DC] text-sm text-[#1a1a18] pl-4 pr-10 py-2 rounded-sm focus:outline-none focus:border-[#1a1a18] focus:ring-1 focus:ring-[#1a1a18] cursor-pointer shadow-sm">
-                    <option value="project">By Operation</option>
-                    <option value="member">By Operative</option>
+                    <option value="project">By Task</option>
+                    <option value="member">By Member</option>
                 </select>
                 <i class="fas fa-chevron-down absolute right-3 top-3 text-[10px] text-[#9a957e] pointer-events-none"></i>
             </div>
